@@ -1,0 +1,9 @@
+[
+  {"labelKey":"nav.home","path":"","icon":"House"},
+  {"labelKey":"nav.about","path":"about","icon":"Info"},
+  {"labelKey":"nav.programs","path":"programs","icon":"Grid2X2"},
+  {"labelKey":"nav.initiatives","path":"initiatives","icon":"Building2"},
+  {"labelKey":"nav.involved","path":"get-involved","icon":"Handshake"},
+  {"labelKey":"nav.impact","path":"impact","icon":"ChartNoAxesCombined"},
+  {"labelKey":"nav.contact","path":"contact","icon":"Phone"}
+]

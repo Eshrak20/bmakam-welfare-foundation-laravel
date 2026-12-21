@@ -1,0 +1,79 @@
+{
+  "name": "B-MAKAM Welfare Foundation",
+  "nameBn": "বি-মাকাম ওয়েলফেয়ার ফাউন্ডেশন",
+  "tagline": "Build a Better Tomorrow",
+  "taglineBn": "একটি সুন্দর আগামীর পথে এগিয়ে চলুন",
+  "kindnessMessage": "Your Kindness Can Change Lives",
+  "kindnessMessageBn": "আপনার সহমর্মিতা বদলে দিতে পারে মানুষের জীবন",
+  "initiativeMessage": "A Global Initiative for Health, Education, Human Dignity & Humanitarian Development",
+  "initiativeMessageBn": "স্বাস্থ্য, শিক্ষা, মানবিক মর্যাদা ও মানবিক উন্নয়নের জন্য একটি বৈশ্বিক উদ্যোগ",
+  "description": "B-MAKAM Welfare Foundation is a nonprofit, nonpolitical, private, voluntary and charitable organization dedicated to improving lives through healthcare, education, humanitarian assistance, human resource development, environmental sustainability, research and community development.",
+  "phone": "+8801700809622",
+  "email": "bmakamwelfare@gmail.com",
+  "website": "https://www.bmakam.org",
+  "address": "74, Sher Shah Suri Road, Mohammadpur, Dhaka, Bangladesh",
+  "footer": {
+    "logo": "/images/Logobmakamwelfare.jpeg",
+    "about": "B-MAKAM Welfare Foundation is a nonprofit organization working to improve lives through healthcare, education, humanitarian support, and sustainable community development.",
+    "aboutBn": "বি-মাকাম ওয়েলফেয়ার ফাউন্ডেশন একটি অলাভজনক প্রতিষ্ঠান, যা স্বাস্থ্যসেবা, শিক্ষা, মানবিক সহায়তা এবং টেকসই কমিউনিটি উন্নয়নের মাধ্যমে মানুষের জীবনমান উন্নয়নে কাজ করে।",
+    "mission": "Together We Can Build a Healthier, Educated & Dignified Society",
+    "missionBn": "একসাথে আমরা আরও সুস্থ, শিক্ষিত ও মর্যাদাপূর্ণ সমাজ গড়ে তুলতে পারি।",
+    "socialHeading": "Follow our work",
+    "socialHeadingBn": "আমাদের কাজ অনুসরণ করুন",
+    "quickLinks": [
+      { "label": "Home", "labelBn": "হোম", "path": "/" },
+      { "label": "About Us", "labelBn": "আমাদের সম্পর্কে", "path": "/about" },
+      { "label": "Our Programs", "labelBn": "আমাদের প্রোগ্রাম", "path": "/programs" },
+      { "label": "Our Initiatives", "labelBn": "আমাদের উদ্যোগ", "path": "/initiatives" },
+      { "label": "Get Involved", "labelBn": "যুক্ত হোন", "path": "/get-involved" },
+      { "label": "Contact Us", "labelBn": "যোগাযোগ", "path": "/contact" }
+    ],
+    "socialLinks": [
+      {
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/search/top?q=B-MAKAM%20Welfare%20Foundation"
+      },
+      {
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/results?search_query=B-MAKAM+Welfare+Foundation"
+      },
+      {
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/bmakamwelfare/"
+      },
+      {
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/company/bmakam-welfare-foundation/"
+      },
+      {
+        "platform": "twitter",
+        "label": "X / Twitter",
+        "url": "https://x.com/bmakamwelfare"
+      },
+      {
+        "platform": "threads",
+        "label": "Threads",
+        "url": "https://www.threads.net/@bmakamwelfare"
+      },
+      {
+        "platform": "tiktok",
+        "label": "TikTok",
+        "url": "https://www.tiktok.com/@bmakamwelfare"
+      },
+      {
+        "platform": "whatsapp",
+        "label": "WhatsApp",
+        "url": "https://wa.me/8801700809622"
+      },
+      {
+        "platform": "telegram",
+        "label": "Telegram",
+        "url": "https://t.me/bmakamwelfare"
+      }
+    ]
+  }
+}

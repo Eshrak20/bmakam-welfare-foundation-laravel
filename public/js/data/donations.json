@@ -1,0 +1,12 @@
+[
+  {"id":"general","titleKey":"donations.general.title","descriptionKey":"donations.general.description","icon":"Heart"},
+  {"id":"healthcare","titleKey":"donations.healthcare.title","descriptionKey":"donations.healthcare.description","icon":"Stethoscope"},
+  {"id":"education","titleKey":"donations.education.title","descriptionKey":"donations.education.description","icon":"GraduationCap"},
+  {"id":"relief","titleKey":"donations.relief.title","descriptionKey":"donations.relief.description","icon":"PackageOpen"},
+  {"id":"food","titleKey":"donations.food.title","descriptionKey":"donations.food.description","icon":"Utensils"},
+  {"id":"children","titleKey":"donations.children.title","descriptionKey":"donations.children.description","icon":"Baby"},
+  {"id":"hr","titleKey":"donations.hr.title","descriptionKey":"donations.hr.description","icon":"BriefcaseBusiness"},
+  {"id":"research","titleKey":"donations.research.title","descriptionKey":"donations.research.description","icon":"FlaskConical"},
+  {"id":"environment","titleKey":"donations.environment.title","descriptionKey":"donations.environment.description","icon":"Leaf"},
+  {"id":"institution","titleKey":"donations.institution.title","descriptionKey":"donations.institution.description","icon":"Landmark"}
+]

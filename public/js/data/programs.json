@@ -1,0 +1,9 @@
+[
+  {"id":"healthcare","titleKey":"programs.healthcare.title","descriptionKey":"programs.healthcare.description","icon":"HeartPulse","status":"proposed","image":"/images/healthcare.jpg"},
+  {"id":"education","titleKey":"programs.education.title","descriptionKey":"programs.education.description","icon":"GraduationCap","status":"active","image":"/images/education.jpg"},
+  {"id":"humanitarian","titleKey":"programs.humanitarian.title","descriptionKey":"programs.humanitarian.description","icon":"HandHeart","status":"active","image":"/images/humanitarian.jpg"},
+  {"id":"hr","titleKey":"programs.hr.title","descriptionKey":"programs.hr.description","icon":"Users","status":"active","image":"/images/hr.jpg"},
+  {"id":"environment","titleKey":"programs.environment.title","descriptionKey":"programs.environment.description","icon":"Leaf","status":"active","image":"/images/environment.jpg"},
+  {"id":"research","titleKey":"programs.research.title","descriptionKey":"programs.research.description","icon":"Microscope","status":"proposed","image":"/images/research.jpg"},
+  {"id":"culture","titleKey":"programs.culture.title","descriptionKey":"programs.culture.description","icon":"BookOpen","status":"active","image":"/images/culture.jpg"}
+]

@@ -1,0 +1,8 @@
+[
+  {"id":"treatment","titleKey":"initiatives.treatment.title","descriptionKey":"initiatives.treatment.description","status":"proposed"},
+  {"id":"hospital","titleKey":"initiatives.hospital.title","descriptionKey":"initiatives.hospital.description","status":"proposed"},
+  {"id":"hr-institute","titleKey":"initiatives.hr.title","descriptionKey":"initiatives.hr.description","status":"proposed"},
+  {"id":"medical-city","titleKey":"initiatives.medical.title","descriptionKey":"initiatives.medical.description","status":"proposed"},
+  {"id":"resort","titleKey":"initiatives.resort.title","descriptionKey":"initiatives.resort.description","status":"proposed"},
+  {"id":"enterprise","titleKey":"initiatives.enterprise.title","descriptionKey":"initiatives.enterprise.description","status":"proposed"}
+]

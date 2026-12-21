@@ -35,6 +35,18 @@ class DonationResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'Operations';
     protected static ?int $navigationSort = 2;
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Donation::query()->withoutGlobalScopes()->where('status', 'pending')->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'warning';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
