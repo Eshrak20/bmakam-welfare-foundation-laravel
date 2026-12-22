@@ -53,8 +53,8 @@ class DonationResource extends Resource
             Section::make('Donation details')
                 ->description('Capture the donor and payment information in a compact layout.')
                 ->schema([
-                    TextInput::make('donor_name')->placeholder('e.g. Ayesha Rahman')->required()->maxLength(255),
-                    TextInput::make('email')->placeholder('name@example.com')->email()->required()->maxLength(255),
+                    TextInput::make('donor_name')->placeholder('e.g. Ayesha Rahman')->maxLength(255),
+                    TextInput::make('email')->placeholder('name@example.com')->email()->maxLength(255),
                     TextInput::make('phone')->placeholder('+880 1XXX-XXXXXX')->tel()->maxLength(30),
                     TextInput::make('amount')->placeholder('e.g. 5000')->numeric()->prefix('BDT')->required()->minValue(0.01),
                     Select::make('payment_method')

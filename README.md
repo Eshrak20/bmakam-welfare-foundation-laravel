@@ -42,8 +42,10 @@ Both public endpoints are rate limited to 10 requests per minute per client and 
 ### POST `/api/donations`
 
 ```json
-{"donor_name":"A Donor","email":"donor@example.com","phone":"01700000000","amount":1000,"payment_method":"bank_transfer","transaction_id":"TX-123","message":"Optional note"}
+{"phone":"01700000000","amount":1000,"category":"Zakat","payment_method":"bank","donor_name":"A Donor","email":"donor@example.com","transaction_id":"TX-123","message":"Optional note"}
 ```
+
+`donor_name`, `email`, `transaction_id`, and `message` are optional. `phone`, `amount`, `category`, and `payment_method` are required.
 
 Successful creation returns HTTP `201`:
 

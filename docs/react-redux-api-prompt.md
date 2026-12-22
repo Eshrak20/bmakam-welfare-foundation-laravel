@@ -12,12 +12,12 @@ Backend base URL:
 Public endpoints:
 1. POST /donations
    JSON body: {
-     donor_name: string,
-     email: string,
+     donor_name?: string,
+     email?: string,
      phone: string,
      amount: number,
      payment_method: string,
-     transaction_id: string,
+     transaction_id?: string,
      message?: string
    }
 2. POST /contact-messages
