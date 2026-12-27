@@ -28,7 +28,7 @@ class FooterContentResource extends Resource
     public static function canCreate(): bool
     {
         return static::getAuthorizationResponse('create')->allowed()
-            && ! FooterContent::query()->exists();
+            && !FooterContent::query()->exists();
     }
 
     public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
@@ -52,14 +52,16 @@ class FooterContentResource extends Resource
                         ->placeholder('Write the English foundation description...')
                         ->helperText('Use concise paragraphs and optional lists.')
                         ->minHeight('280px')
-                        ->toolbarButtons(['bold', 'italic', 'underline', 'strike', 'link', 'h2', 'h3', 'bulletList', 'orderedList', 'blockquote', 'undo', 'redo'])
+                        ->toolbarButtons(['bold', 'italic', 'underline', 'link', 'bulletList', 'orderedList', 'undo', 'redo'])
+
                         ->columnSpanFull(),
                     RichEditor::make('long_description_bn')
                         ->label('Long Description (বাংলা)')
                         ->placeholder('ওয়েবসাইট ফুটারের জন্য বাংলা বর্ণনা লিখুন...')
                         ->helperText('বাংলা ভাষায় বর্ণনার পূর্ণ তথ্য লিখুন।')
                         ->minHeight('280px')
-                        ->toolbarButtons(['bold', 'italic', 'underline', 'strike', 'link', 'h2', 'h3', 'bulletList', 'orderedList', 'blockquote', 'undo', 'redo'])
+                        ->toolbarButtons(['bold', 'italic', 'underline', 'link', 'bulletList', 'orderedList', 'undo', 'redo'])
+
                         ->columnSpanFull(),
                     RichEditor::make('long_description_ar')
                         ->label('Long Description (العربية)')
@@ -67,7 +69,8 @@ class FooterContentResource extends Resource
                         ->helperText('يساند محرر اللغة العربية اتجاه الكتابة من اليمين إلى اليسار.')
                         ->minHeight('280px')
                         ->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar'])
-                        ->toolbarButtons(['bold', 'italic', 'underline', 'strike', 'link', 'h2', 'h3', 'bulletList', 'orderedList', 'blockquote', 'undo', 'redo'])
+                        ->toolbarButtons(['bold', 'italic', 'underline', 'link', 'bulletList', 'orderedList', 'undo', 'redo'])
+
                         ->columnSpanFull(),
                 ]),
 
