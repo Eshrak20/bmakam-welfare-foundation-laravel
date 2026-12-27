@@ -15,4 +15,13 @@ class FooterContent extends Model
         'highlighted_description_bn',
         'highlighted_description_ar',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (FooterContent $footerContent): void {
+            if (static::query()->exists()) {
+                throw new \LogicException('Only one footer content record may exist.');
+            }
+        });
+    }
 }

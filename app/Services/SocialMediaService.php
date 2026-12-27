@@ -16,6 +16,7 @@ class SocialMediaService
             ->get([
                 'id',
                 'platform',
+                'icon',
                 'url',
             ]);
     }
