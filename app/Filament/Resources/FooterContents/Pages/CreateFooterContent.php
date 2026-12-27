@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\FooterContents\Pages;
 
 use App\Filament\Resources\FooterContents\FooterContentResource;
+use App\Filament\Resources\Pages\RedirectsToResourceList;
 use App\Models\FooterContent;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateFooterContent extends CreateRecord
 {
+    use RedirectsToResourceList;
+
     protected static string $resource = FooterContentResource::class;
 
     public function mount(): void
@@ -20,11 +23,6 @@ class CreateFooterContent extends CreateRecord
         }
 
         parent::mount();
-    }
-
-    protected function getRedirectUrl(): string
-    {
-        return FooterContentResource::getUrl('edit', ['record' => $this->getRecord()]);
     }
 
     protected function getCreatedNotificationTitle(): ?string

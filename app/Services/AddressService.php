@@ -16,7 +16,6 @@ class AddressService
             ->get([
                 'id',
                 'label',
-                'street',
                 'address_en',
                 'address_bn',
                 'address_ar',

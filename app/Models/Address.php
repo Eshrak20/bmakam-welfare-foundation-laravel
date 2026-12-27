@@ -8,7 +8,6 @@ class Address extends Model
 {
     protected $fillable = [
         'label',
-        'street',
         'address_en',
         'address_bn',
         'address_ar',
@@ -17,6 +16,7 @@ class Address extends Model
         'sort_order',
         'is_active',
     ];
+
     protected function casts(): array
     {
         return [

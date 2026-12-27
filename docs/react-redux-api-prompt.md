@@ -66,7 +66,6 @@ export type FooterContent = {
 export type FooterAddress = {
   id: number;
   label: string;
-  street: string | null;
   address_en: string;
   address_bn: string;
   address_ar: string;
@@ -157,7 +156,6 @@ Endpoints and exact formats:
          {
            "id": 1,
            "label": "Main office",
-           "street": null,
            "address_en": "Address",
            "address_bn": "ঠিকানা",
            "address_ar": "العنوان",

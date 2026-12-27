@@ -45,9 +45,6 @@ class AddressResource extends Resource
                         ->placeholder('e.g. Head Office')
                         ->required()
                         ->maxLength(255),
-                    TextInput::make('street')
-                        ->placeholder('e.g. 12 Green Road')
-                        ->maxLength(255),
                 ])
                 ->columns(2),
 
@@ -125,7 +122,6 @@ class AddressResource extends Resource
             ->defaultSort('sort_order', 'asc')
             ->columns([
                 TextColumn::make('label')->searchable()->sortable()->weight('medium'),
-                TextColumn::make('street')->searchable()->sortable()->placeholder('—')->toggleable(),
                 TextColumn::make('phone')->searchable()->copyable()->copyMessage('Phone copied')->placeholder('—'),
                 TextColumn::make('email')->searchable()->copyable()->copyMessage('Email copied')->placeholder('—'),
                 TextColumn::make('sort_order')->label('Sort order')->sortable()->alignEnd(),
