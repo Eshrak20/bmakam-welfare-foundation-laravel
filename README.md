@@ -80,4 +80,20 @@ The test suite covers API success/validation, admin authentication, and model CR
 ## Production checklist
 
 Use HTTPS, a strong generated `APP_KEY`, private database credentials, a dedicated least-privilege MySQL user, `APP_DEBUG=false`, restricted CORS origins, secure session/cookie settings, backups, monitoring, queue workers where needed, and a secret manager for `ADMIN_PASSWORD`. Do not log request bodies containing payment-related data.
+
+### Public media storage
+
+Keep `storage/app/public` on persistent production storage and ensure uploaded files are present there after deployment. Create Laravel's public symlink once on each server/release as required by the deployment layout:
+
+```bash
+php artisan storage:link
+```
+
+Verify that `public/storage` points to `storage/app/public` and that the web-server user can read both the directory and uploaded files. Media URLs use `/storage/...`.
+
+Uploaded category covers, album photographs, album covers, and video files are organized under `media/{category-slug}/...`. Album photographs use filenames such as `{album-slug}-media-001.jpg`; thumbnails and custom covers are stored in their own subdirectories. Removing a photograph from an album permanently removes its file and empty album directories. Soft-deleting an album preserves its media for restoration; permanently deleting it cleans up the files.
+
+### Filament create-page redirects
+
+Resource create pages should extend `App\Filament\Resources\Pages\ResourceCreateRecord` instead of Filament's `CreateRecord` directly. This shared base redirects successful creation to the current resource's list page.
 # bmakam-welfare-foundation-laravel

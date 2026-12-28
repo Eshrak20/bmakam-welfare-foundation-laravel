@@ -3,12 +3,9 @@
 namespace App\Filament\Resources\ContactMessages\Pages;
 
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
-use App\Filament\Resources\Pages\RedirectsToResourceList;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\Resources\Pages\ResourceCreateRecord;
 
-class CreateContactMessage extends CreateRecord
+class CreateContactMessage extends ResourceCreateRecord
 {
-    use RedirectsToResourceList;
-
     protected static string $resource = ContactMessageResource::class;
 }

@@ -3,13 +3,10 @@
 namespace App\Filament\Resources\Addresses\Pages;
 
 use App\Filament\Resources\Addresses\AddressResource;
-use App\Filament\Resources\Pages\RedirectsToResourceList;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\Resources\Pages\ResourceCreateRecord;
 
-class CreateAddress extends CreateRecord
+class CreateAddress extends ResourceCreateRecord
 {
-    use RedirectsToResourceList;
-
     protected static string $resource = AddressResource::class;
 
     protected function getCreatedNotificationTitle(): ?string

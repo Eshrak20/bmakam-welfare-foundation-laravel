@@ -3,14 +3,11 @@
 namespace App\Filament\Resources\FooterContents\Pages;
 
 use App\Filament\Resources\FooterContents\FooterContentResource;
-use App\Filament\Resources\Pages\RedirectsToResourceList;
+use App\Filament\Resources\Pages\ResourceCreateRecord;
 use App\Models\FooterContent;
-use Filament\Resources\Pages\CreateRecord;
 
-class CreateFooterContent extends CreateRecord
+class CreateFooterContent extends ResourceCreateRecord
 {
-    use RedirectsToResourceList;
-
     protected static string $resource = FooterContentResource::class;
 
     public function mount(): void
