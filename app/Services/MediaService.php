@@ -533,6 +533,14 @@ class MediaService
             $query->whereYear('event_date', $filters['year']);
         }
 
+        if (! empty($filters['date_from'])) {
+            $query->whereDate('event_date', '>=', $filters['date_from']);
+        }
+
+        if (! empty($filters['date_to'])) {
+            $query->whereDate('event_date', '<=', $filters['date_to']);
+        }
+
         // Search filter
         if (! empty($filters['search'])) {
             $search = $filters['search'];
@@ -547,11 +555,21 @@ class MediaService
                     'event_name_ar',
                     'location_en',
                     'location_bn',
+                    'location_ar',
+                    'description_en',
+                    'description_bn',
+                    'description_ar',
                     'district',
                     'upazila',
                 ] as $column) {
                     $q->orWhere($column, 'like', "%{$search}%");
                 }
+
+                $q->orWhereHas('category', function ($categoryQuery) use ($search) {
+                    $categoryQuery->where('name_en', 'like', "%{$search}%")
+                        ->orWhere('name_bn', 'like', "%{$search}%")
+                        ->orWhere('name_ar', 'like', "%{$search}%");
+                });
             });
         }
 
@@ -561,12 +579,25 @@ class MediaService
         }
 
         // Sorting
-        if (($filters['sort'] ?? 'latest') === 'oldest') {
-            $query->orderBy('event_date')
-                ->orderBy('id');
-        } else {
-            $query->orderByDesc('event_date')
-                ->orderByDesc('id');
+        switch ($filters['sort'] ?? 'latest') {
+            case 'oldest':
+                $query->orderBy('event_date')->orderBy('id');
+                break;
+            case 'title_asc':
+                $query->orderBy('title_en')->orderBy('id');
+                break;
+            case 'title_desc':
+                $query->orderByDesc('title_en')->orderByDesc('id');
+                break;
+            case 'featured':
+                $query->orderByDesc('is_featured')->orderByDesc('event_date')->orderByDesc('id');
+                break;
+            case 'sort_order':
+                $query->orderBy('sort_order')->orderByDesc('event_date')->orderBy('id');
+                break;
+            default:
+                $query->orderByDesc('event_date')->orderByDesc('id');
+                break;
         }
 
         $paginator = $query->paginate(
@@ -642,6 +673,14 @@ class MediaService
             $query->whereYear('event_date', $filters['year']);
         }
 
+        if (! empty($filters['date_from'])) {
+            $query->whereDate('event_date', '>=', $filters['date_from']);
+        }
+
+        if (! empty($filters['date_to'])) {
+            $query->whereDate('event_date', '<=', $filters['date_to']);
+        }
+
         if (! empty($filters['search'])) {
             $search = $filters['search'];
 
@@ -656,14 +695,45 @@ class MediaService
                     'location_en',
                     'location_bn',
                     'location_ar',
+                    'description_en',
+                    'description_bn',
+                    'description_ar',
                 ] as $column) {
                     $q->orWhere($column, 'like', "%{$search}%");
                 }
+
+                $q->orWhereHas('category', function ($categoryQuery) use ($search) {
+                    $categoryQuery->where('name_en', 'like', "%{$search}%")
+                        ->orWhere('name_bn', 'like', "%{$search}%")
+                        ->orWhere('name_ar', 'like', "%{$search}%");
+                });
             });
         }
 
-        $query->orderByDesc('event_date')
-            ->orderByDesc('id');
+        if (isset($filters['featured'])) {
+            $query->where('is_featured', (bool) $filters['featured']);
+        }
+
+        switch ($filters['sort'] ?? 'latest') {
+            case 'oldest':
+                $query->orderBy('event_date')->orderBy('id');
+                break;
+            case 'title_asc':
+                $query->orderBy('title_en')->orderBy('id');
+                break;
+            case 'title_desc':
+                $query->orderByDesc('title_en')->orderByDesc('id');
+                break;
+            case 'featured':
+                $query->orderByDesc('is_featured')->orderByDesc('event_date')->orderByDesc('id');
+                break;
+            case 'sort_order':
+                $query->orderBy('sort_order')->orderByDesc('event_date')->orderBy('id');
+                break;
+            default:
+                $query->orderByDesc('event_date')->orderByDesc('id');
+                break;
+        }
 
         return $query->paginate(
             min((int) ($filters['per_page'] ?? 12), 48)

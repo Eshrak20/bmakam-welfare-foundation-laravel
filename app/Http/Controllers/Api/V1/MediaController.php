@@ -47,8 +47,10 @@ class MediaController extends Controller
         $filters = $request->validate([
             'category' => ['nullable', 'string', 'max:255'],
             'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
             'search' => ['nullable', 'string', 'max:255'],
-            'sort' => ['nullable', 'in:latest,oldest'],
+            'sort' => ['nullable', 'in:latest,oldest,title_asc,title_desc,featured,sort_order'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
             'featured' => ['nullable', 'boolean'],
         ]);
@@ -104,8 +106,12 @@ class MediaController extends Controller
         $filters = $request->validate([
             'category' => ['nullable', 'string', 'max:255'],
             'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
             'search' => ['nullable', 'string', 'max:255'],
+            'sort' => ['nullable', 'in:latest,oldest,title_asc,title_desc,featured,sort_order'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
+            'featured' => ['nullable', 'boolean'],
         ]);
 
         $videos = $this->mediaService->videos($filters);

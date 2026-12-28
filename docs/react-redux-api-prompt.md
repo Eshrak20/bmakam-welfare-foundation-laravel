@@ -171,9 +171,62 @@ Endpoints and exact formats:
    ```
    `content` can be `null`; address and social media lists can be empty. Footer failure uses HTTP `500` and `{ "success": false, "message": "Unable to retrieve footer data.", "data": null }`.
 
+4. Media browsing endpoints
+
+   Use these public endpoints to build the media section:
+   - `GET /v1/media/categories`
+   - `GET /v1/media/categories/{slug}`
+   - `GET /v1/media/albums`
+   - `GET /v1/media/albums/{slug}`
+   - `GET /v1/media/albums/{slug}/images`
+   - `GET /v1/media/videos`
+   - `GET /v1/media/videos/{slug}`
+
+   The album and video list endpoints return the standard success response with a paginated `data` array, `meta`, and `links`. Use `page` for pagination and `per_page` to set page size. Preserve the active filters when requesting another page.
+
+   Album and video list query parameters:
+   - `search`: search media titles, event names, locations, descriptions, and category names (up to 255 characters).
+   - `category`: category slug.
+   - `date_from` and `date_to`: inclusive event-date range in `YYYY-MM-DD` format. Either boundary can be supplied alone; if both are provided, `date_to` must not be earlier than `date_from`.
+   - `year`: optional event year (2000–2100); can also be combined with the date range.
+   - `sort`: `latest` (default), `oldest`, `title_asc`, `title_desc`, `featured`, or `sort_order`.
+   - `featured`: optional boolean filter (`1` for featured only, `0` for non-featured only).
+   - `per_page`: 1–48.
+
+   `sort=latest` and `sort=oldest` sort by event date; `title_asc` and `title_desc` sort by the English title; `featured` puts featured records first, then newest event date; and `sort_order` uses the admin-configured order, then newest event date. Videos support the same search, category, date, featured, sorting, and pagination filters as albums.
+
+   Example request:
+   ```text
+   GET /v1/media/albums?search=tree&category=tree-planting&date_from=2025-01-01&date_to=2025-12-31&sort=latest&page=1&per_page=12
+   ```
+
+   Paginated responses include:
+   ```json
+   {
+     "success": true,
+     "message": "Media albums retrieved successfully.",
+     "code": 200,
+     "data": [],
+     "meta": {
+       "current_page": 1,
+       "last_page": 1,
+       "per_page": 12,
+       "total": 0,
+       "from": null,
+       "to": null,
+       "has_more_pages": false
+     },
+     "links": { "first": "...", "last": "...", "prev": null, "next": null }
+   }
+   ```
+   Each album/video includes a `category`; album list records also include `images_count` and an `images` array. Use each record's `event_date` for displaying/filtering dates. Album image lists accept `per_page` (1–60) and use their own pagination metadata.
+
+   Build a responsive media browser that keeps the existing visual style. Add a debounced search field, inclusive from/to date controls, category filter, sort selector, featured filter if appropriate, clear-filters action, result count, loading/empty/error states, and pagination. Reset pagination to page 1 whenever a filter changes. Keep filter values in the URL query string when the frontend's routing conventions support it. Use the existing language selection for localized titles and descriptions, with a safe English fallback.
+
 Shared API error handling:
 - Validation errors use HTTP `422` and Laravel's shape:
   `{ "message": "The given data was invalid.", "errors": { "email": ["The email field is required."] } }`
+- Invalid media query parameters also return HTTP `422`; show useful field-level feedback for invalid date formats or a reversed date range.
 - The donation and contact endpoints are limited to 10 requests per minute and can return HTTP `429`; show a useful retry message.
 - Handle non-JSON responses and network failures without pretending the request succeeded. Preserve the server `message` and field-level `errors` when present.
 
@@ -181,12 +234,13 @@ Implementation requirements:
 1. Use Redux Toolkit `createAsyncThunk` for donation and contact submissions, and a typed Redux slice/state. Fetch footer content through the project's established Redux pattern (thunk/query layer) and avoid repeatedly requesting it on every render.
 2. Add or reuse a shared typed API client. Type API responses and errors, check `response.ok`, and handle empty or invalid JSON safely. Use `rejectWithValue` with a typed error payload so components can display both the server message and `errors`.
 3. Keep the existing UI, but bind inputs to the exact snake_case API payload keys when building requests. Convert `amount` to a number before submission and ensure payment method is `"bank"` or `"bkash"`.
-4. Track pending, fulfilled, and rejected states for each form independently. Disable the relevant submit button while pending; display field errors beside inputs and a general message for network, rate-limit, or server failures.
-5. Display the returned success message and reset a form only after its request succeeds. Do not lose field values on validation or network failure.
-6. Render footer content defensively: support null content, empty arrays, and nullable fields. Use the existing language selection to choose the matching `en`, `bn`, or `ar` description/address field where applicable.
-7. Keep TypeScript strict: use `RootState` and `AppDispatch` typed Redux hooks, avoid `any` and unsafe type assertions, and align with the repository's ESLint/formatting rules.
-8. Add or update focused tests for successful submissions, HTTP 422 field errors, network failure, pending/disabled form state, and footer empty/null handling. Run the existing lint, type-check, and relevant tests, and fix issues introduced by this integration.
-9. Do not invent endpoints or send sensitive payment data. The API does not process payments and must never receive card numbers, CVV, PINs, passwords, or other sensitive payment credentials.
+4. Implement the media browser against the listed endpoints and query parameter contract. Keep search, date range, category, sort, featured filter, and page state coordinated; debounce search requests, reset to page 1 when filters change, and avoid stale responses overwriting newer results.
+5. Track pending, fulfilled, and rejected states for each form independently. Disable the relevant submit button while pending; display field errors beside inputs and a general message for network, rate-limit, or server failures.
+6. Display the returned success message and reset a form only after its request succeeds. Do not lose field values on validation or network failure.
+7. Render footer content defensively: support null content, empty arrays, and nullable fields. Use the existing language selection to choose the matching `en`, `bn`, or `ar` description/address field where applicable.
+8. Keep TypeScript strict: use `RootState` and `AppDispatch` typed Redux hooks, avoid `any` and unsafe type assertions, and align with the repository's ESLint/formatting rules.
+9. Add or update focused tests for successful submissions, HTTP 422 field errors, network failure, pending/disabled form state, footer empty/null handling, and media filtering/sorting/pagination states. Run the existing lint, type-check, and relevant tests, and fix issues introduced by this integration.
+10. Do not invent endpoints or send sensitive payment data. The API does not process payments and must never receive card numbers, CVV, PINs, passwords, or other sensitive payment credentials.
 
 Before editing, inspect the frontend's existing folder structure, store setup, form components, styling, and test tools. Then return a short summary of files changed and the commands/results for lint, type-check, and tests.
 ```
