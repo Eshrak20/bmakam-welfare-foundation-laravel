@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
@@ -30,21 +29,6 @@ class AboutUs extends Model
             'is_published' => 'boolean',
             'published_at' => 'datetime',
         ];
-    }
-
-    public function values(): HasMany
-    {
-        return $this->hasMany(AboutUsValue::class)->orderBy('sort_order');
-    }
-
-    public function statistics(): HasMany
-    {
-        return $this->hasMany(AboutUsStatistic::class)->orderBy('sort_order');
-    }
-
-    public function images(): HasMany
-    {
-        return $this->hasMany(AboutUsImage::class)->orderBy('sort_order');
     }
 
     public function creator(): BelongsTo
@@ -98,11 +82,6 @@ class AboutUs extends Model
         static::deleting(function (AboutUs $record): void {
             if (filled($record->main_image)) {
                 Storage::disk('public')->delete($record->main_image);
-            }
-            foreach ($record->images()->pluck('image') as $path) {
-                if (filled($path)) {
-                    Storage::disk('public')->delete($path);
-                }
             }
         });
         static::deleted(function (): void {

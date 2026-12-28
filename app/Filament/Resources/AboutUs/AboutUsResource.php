@@ -12,7 +12,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -75,48 +74,6 @@ class AboutUsResource extends Resource
 
             Section::make('Main image')->description('The primary About Us photograph.')->schema([
                 FileUpload::make('main_image')->disk('public')->directory('about-us/main')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)->imagePreviewHeight('220')->helperText('JPEG, PNG or WebP. Maximum 5 MB.')->columnSpanFull(),
-            ]),
-
-            Section::make('Core values')->description('Add, reorder and enable the organization values.')->schema([
-                Repeater::make('values')->relationship('values')->orderColumn('sort_order')->reorderableWithDragAndDrop()->collapsible()->collapsed()->itemLabel(fn (array $state): ?string => $state['title']['en'] ?? 'Core value')->addActionLabel('Add core value')->schema([
-                    TextInput::make('title.en')->label('Title (English)')->required(),
-                    TextInput::make('title.bn')->label('Title (Bangla)'),
-                    TextInput::make('title.ar')->label('Title (Arabic)')->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
-                    RichEditor::make('description.en')->label('Description (English)')->required()->columnSpanFull(),
-                    RichEditor::make('description.bn')->label('Description (Bangla)')->columnSpanFull(),
-                    RichEditor::make('description.ar')->label('Description (Arabic)')->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar'])->columnSpanFull(),
-                    TextInput::make('icon')->label('Lucide icon name')->placeholder('heart-handshake')->helperText('Optional icon name for frontend rendering.'),
-                    TextInput::make('sort_order')->numeric()->minValue(0)->default(0)->required(),
-                    Toggle::make('is_active')->label('Active')->default(true),
-                ]),
-            ]),
-
-            Section::make('Impact statistics')->description('Manage prominent impact numbers and labels.')->schema([
-                Repeater::make('statistics')->relationship('statistics')->orderColumn('sort_order')->reorderableWithDragAndDrop()->collapsible()->collapsed()->itemLabel(fn (array $state): ?string => $state['label']['en'] ?? 'Impact statistic')->addActionLabel('Add statistic')->schema([
-                    TextInput::make('label.en')->label('Label (English)')->required(),
-                    TextInput::make('label.bn')->label('Label (Bangla)'),
-                    TextInput::make('label.ar')->label('Label (Arabic)')->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
-                    TextInput::make('value')->label('Display value')->placeholder('10,000+')->required(),
-                    RichEditor::make('description.en')->label('Description (English)')->columnSpanFull(),
-                    RichEditor::make('description.bn')->label('Description (Bangla)')->columnSpanFull(),
-                    RichEditor::make('description.ar')->label('Description (Arabic)')->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar'])->columnSpanFull(),
-                    TextInput::make('sort_order')->numeric()->minValue(0)->default(0)->required(),
-                    Toggle::make('is_active')->label('Active')->default(true),
-                ]),
-            ]),
-
-            Section::make('Image gallery')->description('Upload and reorder the public gallery.')->schema([
-                Repeater::make('images')->relationship('images')->orderColumn('sort_order')->reorderableWithDragAndDrop()->collapsible()->collapsed()->itemLabel(fn (array $state): ?string => $state['caption']['en'] ?? 'Gallery image')->addActionLabel('Add gallery image')->schema([
-                    FileUpload::make('image')->disk('public')->directory('about-us/gallery')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)->imagePreviewHeight('180')->required()->columnSpanFull(),
-                    TextInput::make('alt_text.en')->label('Alt text (English)'),
-                    TextInput::make('alt_text.bn')->label('Alt text (Bangla)'),
-                    TextInput::make('alt_text.ar')->label('Alt text (Arabic)')->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
-                    TextInput::make('caption.en')->label('Caption (English)'),
-                    TextInput::make('caption.bn')->label('Caption (Bangla)'),
-                    TextInput::make('caption.ar')->label('Caption (Arabic)')->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
-                    TextInput::make('sort_order')->numeric()->minValue(0)->default(0)->required(),
-                    Toggle::make('is_active')->label('Active')->default(true),
-                ]),
             ]),
 
             Section::make('Publishing & visibility')->columns(2)->schema([

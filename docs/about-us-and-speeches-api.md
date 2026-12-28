@@ -8,6 +8,8 @@
 
 Public endpoints return only published, scheduled-available content. Language fallback is requested language, English, then the first available translation. Image fields are absolute URLs on the Laravel public disk.
 
+The About Us response contains the translated title, description, mission, vision, main image, publication status, and translations. Core values, impact statistics, and gallery images are not part of this API.
+
 Example:
 
 ```bash
@@ -23,16 +25,11 @@ All routes require `Authorization: Bearer <Sanctum token>` and are protected by 
 - `GET|PUT|DELETE /api/v1/admin/about-us/{id}`
 - `POST /api/v1/admin/about-us/{id}/publish`
 - `POST /api/v1/admin/about-us/{id}/unpublish`
-- `POST|PUT|DELETE /api/v1/admin/about-us/{id}/values/{valueId}`
-- `POST|PUT|DELETE /api/v1/admin/about-us/{id}/statistics/{statisticId}`
-- `POST|PUT|DELETE /api/v1/admin/about-us/{id}/images/{imageId}`
 - `GET|POST /api/v1/admin/speeches`
 - `GET|PUT|DELETE /api/v1/admin/speeches/{id}`
 - `POST /api/v1/admin/speeches/{id}/publish`
 - `POST /api/v1/admin/speeches/{id}/unpublish`
 - `PATCH /api/v1/admin/speeches/reorder`
-
-The nested value/statistic/image `POST` routes use the collection path ending in `/values`, `/statistics`, or `/images`.
 
 JSON example:
 

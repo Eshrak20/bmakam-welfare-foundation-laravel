@@ -6,12 +6,44 @@ use App\Models\AboutUs;
 use App\Models\Speech;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class AboutUsAndSpeechCmsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_about_us_no_longer_exposes_child_collections_or_admin_routes(): void
+    {
+        self::assertFalse(Schema::hasTable('about_us_values'));
+        self::assertFalse(Schema::hasTable('about_us_statistics'));
+        self::assertFalse(Schema::hasTable('about_us_images'));
+
+        AboutUs::create([
+            'title' => ['en' => 'About'],
+            'description' => ['en' => 'Description'],
+            'mission_title' => ['en' => 'Mission'],
+            'mission_description' => ['en' => 'Mission description'],
+            'vision_title' => ['en' => 'Vision'],
+            'vision_description' => ['en' => 'Vision description'],
+            'is_published' => true,
+            'published_at' => now(),
+        ]);
+
+        $this->getJson('/api/v1/about-us')
+            ->assertOk()
+            ->assertJsonMissingPath('data.values')
+            ->assertJsonMissingPath('data.statistics')
+            ->assertJsonMissingPath('data.images');
+
+        $this->postJson('/api/v1/admin/about-us/1/values')
+            ->assertNotFound();
+        $this->postJson('/api/v1/admin/about-us/1/statistics')
+            ->assertNotFound();
+        $this->postJson('/api/v1/admin/about-us/1/images')
+            ->assertNotFound();
+    }
 
     public function test_public_about_us_returns_only_published_content_and_falls_back(): void
     {

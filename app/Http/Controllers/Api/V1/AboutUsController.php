@@ -17,11 +17,6 @@ class AboutUsController extends Controller
         $data = Cache::remember("public:about-us:{$language}", 300, function () use ($language) {
             $aboutUs = AboutUs::query()
                 ->where('is_published', true)
-                ->with([
-                    'values' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order'),
-                    'statistics' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order'),
-                    'images' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order'),
-                ])
                 ->latest('published_at')
                 ->first();
 

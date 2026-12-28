@@ -40,15 +40,6 @@ Route::middleware('auth:sanctum')->prefix('v1/admin')->group(function (): void {
         Route::delete('/{aboutUs}', 'destroy');
         Route::post('/{aboutUs}/publish', 'publish');
         Route::post('/{aboutUs}/unpublish', 'unpublish');
-        Route::post('/{aboutUs}/values', 'storeValue');
-        Route::post('/{aboutUs}/statistics', 'storeStatistic');
-        Route::post('/{aboutUs}/images', 'storeImage');
-        Route::put('/{aboutUs}/values/{value}', 'updateValue');
-        Route::delete('/{aboutUs}/values/{value}', 'destroyValue');
-        Route::put('/{aboutUs}/statistics/{statistic}', 'updateStatistic');
-        Route::delete('/{aboutUs}/statistics/{statistic}', 'destroyStatistic');
-        Route::put('/{aboutUs}/images/{image}', 'updateImage');
-        Route::delete('/{aboutUs}/images/{image}', 'destroyImage');
     });
 
     Route::patch('/speeches/reorder', [SpeechAdminController::class, 'reorder']);
