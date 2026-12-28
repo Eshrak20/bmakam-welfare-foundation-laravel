@@ -3,13 +3,10 @@
 namespace App\Filament\Resources\FooterContents\Pages;
 
 use App\Filament\Resources\FooterContents\FooterContentResource;
-use App\Filament\Resources\Pages\RedirectsToResourceList;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\Resources\Pages\ResourceEditRecord;
 
-class EditFooterContent extends EditRecord
+class EditFooterContent extends ResourceEditRecord
 {
-    use RedirectsToResourceList;
-
     protected static string $resource = FooterContentResource::class;
 
     protected function getHeaderActions(): array

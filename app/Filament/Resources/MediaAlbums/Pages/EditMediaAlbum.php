@@ -3,14 +3,14 @@
 namespace App\Filament\Resources\MediaAlbums\Pages;
 
 use App\Filament\Resources\MediaAlbums\MediaAlbumResource;
+use App\Filament\Resources\Pages\ResourceEditRecord;
 use App\Models\MediaAlbum;
 use App\Services\MediaService;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditMediaAlbum extends EditRecord
+class EditMediaAlbum extends ResourceEditRecord
 {
     protected static string $resource = MediaAlbumResource::class;
 

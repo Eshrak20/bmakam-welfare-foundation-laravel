@@ -3,12 +3,9 @@
 namespace App\Filament\Resources\ContactMessages\Pages;
 
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
-use App\Filament\Resources\Pages\RedirectsToResourceList;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\Resources\Pages\ResourceEditRecord;
 
-class EditContactMessage extends EditRecord
+class EditContactMessage extends ResourceEditRecord
 {
-    use RedirectsToResourceList;
-
     protected static string $resource = ContactMessageResource::class;
 }

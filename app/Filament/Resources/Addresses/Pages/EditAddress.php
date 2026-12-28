@@ -3,14 +3,11 @@
 namespace App\Filament\Resources\Addresses\Pages;
 
 use App\Filament\Resources\Addresses\AddressResource;
-use App\Filament\Resources\Pages\RedirectsToResourceList;
+use App\Filament\Resources\Pages\ResourceEditRecord;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditAddress extends EditRecord
+class EditAddress extends ResourceEditRecord
 {
-    use RedirectsToResourceList;
-
     protected static string $resource = AddressResource::class;
 
     protected function getHeaderActions(): array

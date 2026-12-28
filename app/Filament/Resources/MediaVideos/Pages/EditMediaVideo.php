@@ -3,14 +3,14 @@
 namespace App\Filament\Resources\MediaVideos\Pages;
 
 use App\Filament\Resources\MediaVideos\MediaVideoResource;
+use App\Filament\Resources\Pages\ResourceEditRecord;
 use App\Models\MediaVideo;
 use App\Services\MediaService;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditMediaVideo extends EditRecord
+class EditMediaVideo extends ResourceEditRecord
 {
     protected static string $resource = MediaVideoResource::class;
 

@@ -3,12 +3,9 @@
 namespace App\Filament\Resources\Donations\Pages;
 
 use App\Filament\Resources\Donations\DonationResource;
-use App\Filament\Resources\Pages\RedirectsToResourceList;
-use Filament\Resources\Pages\EditRecord;
+use App\Filament\Resources\Pages\ResourceEditRecord;
 
-class EditDonation extends EditRecord
+class EditDonation extends ResourceEditRecord
 {
-    use RedirectsToResourceList;
-
     protected static string $resource = DonationResource::class;
 }
