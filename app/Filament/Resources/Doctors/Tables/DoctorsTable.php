@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Filament\Resources\Doctors\Tables;
+
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
+
+class DoctorsTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table->defaultSort('full_name')->paginated([10, 25, 50])
+            ->columns([
+                TextColumn::make('doctor_code')->label('Doctor ID')->searchable()->copyable(),
+                TextColumn::make('full_name')->searchable()->sortable(),
+                TextColumn::make('specialty')->searchable(),
+                TextColumn::make('qualifications')->searchable()->limit(50),
+                TextColumn::make('treatment_cases_count')->counts('treatmentCases')->label('Cases')->sortable(),
+                IconColumn::make('is_active')->label('Active')->boolean(),
+                IconColumn::make('public_profile_approved')->label('Public profile')->boolean(),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                TrashedFilter::make(),
+                SelectFilter::make('specialty')->options(fn () => \App\Models\Doctor::query()
+                    ->whereNotNull('specialty')->distinct()->orderBy('specialty')->pluck('specialty', 'specialty')->all()),
+                TernaryFilter::make('is_active')->label('Status'),
+                TernaryFilter::make('public_profile_approved')->label('Public profile approved'),
+            ])
+            ->recordActions([EditAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
+            ])])
+            ->emptyStateHeading('No doctors');
+    }
+}

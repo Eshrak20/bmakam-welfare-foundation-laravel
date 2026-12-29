@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Filament\Resources\Patients\RelationManagers;
+
+use App\Filament\Resources\TreatmentCases\TreatmentCaseResource;
+use Filament\Actions\EditAction;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+
+class TreatmentCasesRelationManager extends RelationManager
+{
+    protected static string $relationship = 'treatmentCases';
+    protected static ?string $title = 'Patient treatment history';
+
+    public function table(Table $table): Table
+    {
+        return $table->defaultSort('treatment_start_date', 'desc')
+            ->columns([
+                TextColumn::make('case_code')->label('Case ID')->searchable(),
+                TextColumn::make('title')->searchable()->url(fn ($record) => TreatmentCaseResource::getUrl('edit', ['record' => $record])),
+                TextColumn::make('treatment_start_date')->date()->sortable(),
+                TextColumn::make('doctors.full_name')->label('Doctors')->listWithLineBreaks(),
+                TextColumn::make('status')->badge(),
+                TextColumn::make('publication_approved')->label('Approved')->badge(),
+            ])
+            ->recordActions([EditAction::make()]);
+    }
+}

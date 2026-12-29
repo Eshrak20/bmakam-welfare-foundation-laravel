@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use LogicException;
 
 class MediaCategory extends Model
 {
@@ -37,6 +38,14 @@ class MediaCategory extends Model
 
     protected static function booted(): void
     {
+        static::deleting(function (MediaCategory $category): void {
+            if ($category->sectionEntries()->exists()) {
+                throw new LogicException(
+                    'This media category is referenced by section entries. Reassign or delete those entries first.',
+                );
+            }
+        });
+
         static::creating(function (MediaCategory $category): void {
             $category->slug = static::uniqueSlug(
                 filled($category->slug) ? $category->slug : $category->name_en,
@@ -56,6 +65,12 @@ class MediaCategory extends Model
         });
 
         static::forceDeleting(function (MediaCategory $category): void {
+            if ($category->sectionEntries()->exists()) {
+                throw new LogicException(
+                    'This media category is referenced by section entries. Reassign or delete those entries first.',
+                );
+            }
+
             app(MediaService::class)->deleteFilesAndEmptyDirectories([$category->image], $category);
         });
     }
@@ -85,5 +100,10 @@ class MediaCategory extends Model
     public function videos(): HasMany
     {
         return $this->hasMany(MediaVideo::class, 'category_id');
+    }
+
+    public function sectionEntries(): HasMany
+    {
+        return $this->hasMany(SectionEntry::class, 'media_category_id');
     }
 }
