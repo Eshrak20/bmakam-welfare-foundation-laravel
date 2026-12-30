@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\SectionEntries\Tables;
 
 use App\Enums\Sections\SectionEntryStatus;
+use App\Filament\Actions\CloneRecordAction;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -58,7 +59,7 @@ class SectionEntriesTable
                 TernaryFilter::make('show_on_home')->label('Homepage'),
                 TernaryFilter::make('is_featured')->label('Featured'),
             ])
-            ->recordActions([EditAction::make()])
+            ->recordActions([CloneRecordAction::make(), EditAction::make()])
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('publish')

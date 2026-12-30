@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MediaAlbums\Tables;
 
+use App\Filament\Actions\CloneRecordAction;
 use App\Models\MediaAlbum;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -128,6 +129,7 @@ class MediaAlbumsTable
                     ->falseLabel('Not featured'),
             ])
             ->recordActions([
+                CloneRecordAction::make(),
                 EditAction::make(),
             ])
             ->toolbarActions([

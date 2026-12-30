@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TreatmentCases\Tables;
 
+use App\Filament\Actions\CloneRecordAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -41,7 +42,7 @@ class TreatmentCasesTable
                 TernaryFilter::make('publication_approved')->label('Publication approved'),
                 TernaryFilter::make('is_featured')->label('Featured'),
             ])
-            ->recordActions([EditAction::make()])
+            ->recordActions([CloneRecordAction::make(), EditAction::make()])
             ->toolbarActions([BulkActionGroup::make([
                 DeleteBulkAction::make(),
                 ForceDeleteBulkAction::make(),

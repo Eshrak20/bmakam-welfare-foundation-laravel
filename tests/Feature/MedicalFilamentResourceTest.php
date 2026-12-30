@@ -3,7 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Doctor;
+use App\Models\MediaAlbum;
+use App\Models\MediaCategory;
+use App\Models\MediaVideo;
 use App\Models\Patient;
+use App\Models\Section;
+use App\Models\SectionEntry;
 use App\Models\TreatmentCase;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,8 +31,29 @@ class MedicalFilamentResourceTest extends TestCase
         $case = TreatmentCase::create(['patient_id' => $patient->id, 'title' => 'Case detail']);
         $case->doctors()->attach($doctor->id, ['role' => 'Lead doctor', 'sort_order' => 0]);
 
+        $category = MediaCategory::create([
+            'name_en' => 'Community',
+            'name_bn' => 'কমিউনিটি',
+            'slug' => 'community',
+        ]);
+        $section = Section::create(['title_en' => 'Programs', 'slug' => 'programs']);
+        SectionEntry::create([
+            'section_id' => $section->id,
+            'media_category_id' => $category->id,
+            'title_en' => 'Community support',
+        ]);
+        MediaAlbum::create(['category_id' => $category->id, 'title_en' => 'Community event']);
+        MediaVideo::create(['category_id' => $category->id, 'title_en' => 'Community video']);
+
         $this->get('/admin/patients/'.$patient->id.'/edit')->assertOk();
         $this->get('/admin/doctors/'.$doctor->id.'/edit')->assertOk();
         $this->get('/admin/treatment-cases/'.$case->id.'/edit')->assertOk();
+
+        $this->get('/admin/patients')->assertOk()->assertSee('Clone');
+        $this->get('/admin/doctors')->assertOk()->assertSee('Clone');
+        $this->get('/admin/treatment-cases')->assertOk()->assertSee('Clone');
+        $this->get('/admin/section-entries')->assertOk()->assertSee('Clone');
+        $this->get('/admin/media-albums')->assertOk()->assertSee('Clone');
+        $this->get('/admin/media-videos')->assertOk()->assertSee('Clone');
     }
 }

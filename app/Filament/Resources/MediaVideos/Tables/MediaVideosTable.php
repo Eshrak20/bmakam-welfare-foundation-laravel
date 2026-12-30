@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MediaVideos\Tables;
 
+use App\Filament\Actions\CloneRecordAction;
 use App\Models\MediaVideo;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -132,6 +133,7 @@ class MediaVideosTable
                     ->falseLabel('Not featured'),
             ])
             ->recordActions([
+                CloneRecordAction::make(),
                 EditAction::make(),
             ])
             ->toolbarActions([

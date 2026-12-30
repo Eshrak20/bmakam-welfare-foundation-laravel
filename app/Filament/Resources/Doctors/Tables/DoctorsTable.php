@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Doctors\Tables;
 
+use App\Filament\Actions\CloneRecordAction;
+use App\Models\Doctor;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -31,12 +33,12 @@ class DoctorsTable
             ])
             ->filters([
                 TrashedFilter::make(),
-                SelectFilter::make('specialty')->options(fn () => \App\Models\Doctor::query()
+                SelectFilter::make('specialty')->options(fn () => Doctor::query()
                     ->whereNotNull('specialty')->distinct()->orderBy('specialty')->pluck('specialty', 'specialty')->all()),
                 TernaryFilter::make('is_active')->label('Status'),
                 TernaryFilter::make('public_profile_approved')->label('Public profile approved'),
             ])
-            ->recordActions([EditAction::make()])
+            ->recordActions([CloneRecordAction::make(), EditAction::make()])
             ->toolbarActions([BulkActionGroup::make([
                 DeleteBulkAction::make(),
                 ForceDeleteBulkAction::make(),
