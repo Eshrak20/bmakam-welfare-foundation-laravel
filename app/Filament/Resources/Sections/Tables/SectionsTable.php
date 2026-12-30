@@ -20,7 +20,7 @@ class SectionsTable
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->withCount('entries'))
-            ->defaultSort('sort_order')
+            ->defaultSort('created_at', 'desc')
             ->reorderable('sort_order')
             ->paginated([10, 25, 50])
             ->columns([

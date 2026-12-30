@@ -106,6 +106,7 @@ class FooterContentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('long_description_en')
                     ->label('English summary')

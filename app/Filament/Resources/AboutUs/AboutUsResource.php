@@ -85,7 +85,7 @@ class AboutUsResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->columns([
+        return $table->defaultSort('created_at', 'desc')->columns([
             TextColumn::make('title.en')->label('Title')->searchable()->limit(60),
             IconColumn::make('is_published')->label('Published')->boolean(),
             TextColumn::make('published_at')->dateTime()->sortable(),

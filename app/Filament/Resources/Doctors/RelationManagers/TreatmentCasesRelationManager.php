@@ -15,7 +15,7 @@ class TreatmentCasesRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        return $table->defaultSort('treatment_start_date', 'desc')
+        return $table->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('case_code')->label('Case ID')->searchable(),
                 TextColumn::make('title')->searchable()->url(fn ($record) => TreatmentCaseResource::getUrl('edit', ['record' => $record])),

@@ -24,7 +24,7 @@ class MediaCategoriesTable
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->withCount(['albums', 'videos']))
-            ->defaultSort('sort_order')
+            ->defaultSort('created_at', 'desc')
             ->paginated([10, 25, 50])
             ->emptyStateHeading('No media categories yet')
             ->emptyStateDescription('Create a category to organize albums and videos.')

@@ -20,7 +20,7 @@ class DoctorsTable
 {
     public static function configure(Table $table): Table
     {
-        return $table->defaultSort('full_name')->paginated([10, 25, 50])
+        return $table->defaultSort('created_at', 'desc')->paginated([10, 25, 50])
             ->columns([
                 TextColumn::make('doctor_code')->label('Doctor ID')->searchable()->copyable(),
                 TextColumn::make('full_name')->searchable()->sortable(),

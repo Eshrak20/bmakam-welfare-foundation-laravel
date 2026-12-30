@@ -25,7 +25,7 @@ class SectionEntriesTable
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['section:id,title_en,slug', 'mediaCategory:id,name_en,name_bn,name_ar,slug']))
-            ->defaultSort('sort_order')
+            ->defaultSort('created_at', 'desc')
             ->reorderable('sort_order')
             ->paginated([10, 25, 50])
             ->columns([

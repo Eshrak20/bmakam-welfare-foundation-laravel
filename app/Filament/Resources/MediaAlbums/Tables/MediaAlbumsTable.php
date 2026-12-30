@@ -25,7 +25,7 @@ class MediaAlbumsTable
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['category', 'images:id,album_id,image,sort_order'])->withCount('images'))
-            ->defaultSort('event_date', 'desc')
+            ->defaultSort('created_at', 'desc')
             ->paginated([10, 25, 50])
             ->emptyStateHeading('No photo albums yet')
             ->emptyStateDescription('Create an album and upload its photographs.')

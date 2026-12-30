@@ -20,7 +20,7 @@ class TreatmentCasesTable
     public static function configure(Table $table): Table
     {
         return $table->modifyQueryUsing(fn ($query) => $query->with(['patient:id,patient_code,full_name', 'doctors:id,doctor_code,full_name']))
-            ->defaultSort('sort_order')->reorderable('sort_order')->paginated([10, 25, 50])
+            ->defaultSort('created_at', 'desc')->reorderable('sort_order')->paginated([10, 25, 50])
             ->columns([
                 TextColumn::make('case_code')->label('Case ID')->searchable()->copyable(),
                 TextColumn::make('title')->searchable()->sortable(),

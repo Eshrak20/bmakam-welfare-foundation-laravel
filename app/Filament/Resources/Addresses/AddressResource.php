@@ -20,7 +20,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class AddressResource extends Resource
 {
@@ -173,12 +172,7 @@ class AddressResource extends Resource
                     'record' => $record,
                 ])
             )
-            ->modifyQueryUsing(
-                fn(Builder $query) => $query
-                    ->orderBy('sort_order')
-                    ->orderBy('id')
-            )
-            ->defaultSort('sort_order', 'asc')
+            ->defaultSort('created_at', 'desc')
             ->columns([
 
                 TextColumn::make('label')

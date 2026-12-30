@@ -25,7 +25,7 @@ class MediaVideosTable
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('category'))
-            ->defaultSort('event_date', 'desc')
+            ->defaultSort('created_at', 'desc')
             ->paginated([10, 25, 50])
             ->emptyStateHeading('No media videos yet')
             ->emptyStateDescription('Add a YouTube or uploaded video for public viewing.')

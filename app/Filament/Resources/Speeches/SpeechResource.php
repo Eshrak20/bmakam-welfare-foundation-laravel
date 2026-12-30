@@ -84,7 +84,7 @@ class SpeechResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('sort_order')->reorderable('sort_order')->columns([
+        return $table->defaultSort('created_at', 'desc')->reorderable('sort_order')->columns([
             ImageColumn::make('speaker_image')->label('Photo')->disk('public')->square(),
             TextColumn::make('speaker_name.en')->label('Speaker')->searchable()->placeholder('Unnamed speaker'),
             TextColumn::make('designation.en')->label('Designation')->searchable(),

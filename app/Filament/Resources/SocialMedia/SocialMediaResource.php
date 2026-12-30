@@ -19,7 +19,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class SocialMediaResource extends Resource
 {
@@ -81,8 +80,7 @@ class SocialMediaResource extends Resource
     {
         return $table
             ->recordUrl(fn (SocialMedia $record): string => static::getUrl('edit', ['record' => $record]))
-            ->modifyQueryUsing(fn (Builder $query) => $query->orderBy('sort_order')->orderBy('id'))
-            ->defaultSort('sort_order', 'asc')
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('platform')->searchable()->sortable()->weight('medium'),
                 TextColumn::make('icon')->label('Icon')->placeholder('—')->copyable(),
