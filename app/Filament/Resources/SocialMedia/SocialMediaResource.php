@@ -19,9 +19,12 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class SocialMediaResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'sections';
     protected static ?string $model = SocialMedia::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-share';

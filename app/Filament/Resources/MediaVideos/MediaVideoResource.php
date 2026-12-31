@@ -15,9 +15,12 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class MediaVideoResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'media';
     protected static ?string $model = MediaVideo::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-video-camera';

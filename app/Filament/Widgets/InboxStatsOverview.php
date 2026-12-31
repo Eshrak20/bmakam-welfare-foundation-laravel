@@ -4,11 +4,17 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
 use App\Models\ContactMessage;
+use App\Support\Rbac\AuthorizesPermissions;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class InboxStatsOverview extends StatsOverviewWidget
 {
+    public static function canView(): bool
+    {
+        return AuthorizesPermissions::check(auth()->user(), 'contact_messages.view');
+    }
+
     protected function getStats(): array
     {
         $base = ContactMessage::query()->withoutGlobalScopes();

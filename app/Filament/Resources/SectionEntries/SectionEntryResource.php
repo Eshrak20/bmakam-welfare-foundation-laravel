@@ -15,9 +15,12 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class SectionEntryResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'sections';
     protected static ?string $model = SectionEntry::class;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
     protected static ?string $navigationLabel = 'Section Entries';

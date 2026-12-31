@@ -23,7 +23,7 @@ class DoctorController extends Controller
         $paginator = Doctor::query()
             ->when(($filters['status'] ?? null) === 'active', fn ($query) => $query->where('is_active', true))
             ->when(($filters['status'] ?? null) === 'inactive', fn ($query) => $query->where('is_active', false))
-            ->when($filters['specialty'] ?? null, fn ($query, $value) => $query->where('specialty', $value))
+            ->when($filters['specialty'] ?? null, fn ($query, $value) => $query->where('specialty', 'like', "%{$value}%"))
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($query) => $query
                 ->where('doctor_code', 'like', "%{$search}%")
                 ->orWhere('full_name', 'like', "%{$search}%")

@@ -2,16 +2,19 @@
 
 namespace Tests\Feature;
 
-use App\Models\Doctor;
 use App\Models\AuditLog;
+use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\TreatmentCase;
 use App\Models\TreatmentDocument;
 use App\Models\TreatmentImage;
 use App\Models\User;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class PublicTreatmentCaseApiTest extends TestCase
@@ -158,7 +161,10 @@ class PublicTreatmentCaseApiTest extends TestCase
             ->get('/api/v1/admin/treatment-documents/'.$privateDocument->id)
             ->assertForbidden();
 
-        $user->update(['medical_records_access' => true]);
+        $this->seed(RbacSeeder::class);
+        $role = Role::findOrCreate('Test Medical Administrator', config('rbac.guard'));
+        $role->syncPermissions(Permission::query()->where('guard_name', config('rbac.guard'))->get());
+        $user->assignRole($role);
         $this->actingAs($user)
             ->get('/api/v1/admin/treatment-documents/'.$privateDocument->id)
             ->assertOk();
@@ -254,7 +260,8 @@ class PublicTreatmentCaseApiTest extends TestCase
         $doctor = Doctor::create([
             'full_name' => 'Public Doctor',
             'qualifications' => 'MBBS',
-            'specialty' => 'Medicine',
+            'specialty' => '<p>Internal <strong>Medicine</strong></p>',
+            'designation' => '<p>Consultant</p>',
             'official_phone' => '+8801800000000',
             'personal_phone' => '+8801900000000',
             'personal_address' => 'Private address',
@@ -262,9 +269,15 @@ class PublicTreatmentCaseApiTest extends TestCase
             'public_contact_approved' => true,
         ]);
 
+        $this->getJson('/api/v1/doctors?specialty=Medicine')
+            ->assertOk()
+            ->assertJsonPath('data.0.specialty', '<p>Internal <strong>Medicine</strong></p>');
+
         $this->getJson('/api/v1/doctors/'.$doctor->doctor_code)
             ->assertOk()
             ->assertJsonPath('data.name', 'Public Doctor')
+            ->assertJsonPath('data.specialty', '<p>Internal <strong>Medicine</strong></p>')
+            ->assertJsonPath('data.designation', '<p>Consultant</p>')
             ->assertJsonPath('data.official_phone', '+8801800000000')
             ->assertJsonMissingPath('data.personal_phone')
             ->assertJsonMissingPath('data.personal_address');

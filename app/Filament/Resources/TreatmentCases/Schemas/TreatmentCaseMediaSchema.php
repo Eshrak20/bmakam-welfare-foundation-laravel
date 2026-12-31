@@ -16,28 +16,27 @@ class TreatmentCaseMediaSchema
     public static function images(): Section
     {
         return Section::make('Treatment images')
-            ->description('Images remain private unless each image is explicitly approved.')
+            ->description('Upload multiple images at once. The shared details and public-visibility settings below apply to every image. Images remain private unless approved.')
+            ->columns(2)
             ->schema([
-                Repeater::make('images')->relationship('images')->reorderable()->orderColumn('sort_order')
-                    ->collapsible()->collapsed()->columnSpanFull()
-                    ->schema([
-                        FileUpload::make('file_path')->label('Image')->disk('local')->directory('treatment-cases/images')
-                            ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(10240)
-                            ->getUploadedFileNameForStorageUsing(fn ($file): string => Str::uuid().'.'.$file->guessExtension())
-                            ->required(),
-                        Select::make('image_type')->options([
-                            'before' => 'Before treatment',
-                            'during' => 'During treatment',
-                            'after' => 'After treatment',
-                            'other' => 'Other',
-                        ])->default('other')->required(),
-                        TextInput::make('caption')->maxLength(500),
-                        RichEditor::make('description')->columnSpanFull(),
-                        TextInput::make('sort_order')->numeric()->minValue(0)->default(0)->required(),
-                        Toggle::make('is_active')->default(true),
-                        Toggle::make('is_public')->label('Make image eligible for public access')->default(false),
-                        Toggle::make('public_approved')->label('Approve this image for public display')->default(false),
-                    ]),
+                FileUpload::make('image_files')->label('Treatment images')
+                    ->disk('local')->directory('treatment-cases/images')->visibility('private')
+                    ->multiple()->reorderable()->maxFiles(30)->maxSize(10240)
+                    ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->getUploadedFileNameForStorageUsing(fn ($file): string => Str::uuid().'.'.$file->guessExtension())
+                    ->preventFilePathTampering()
+                    ->columnSpanFull(),
+                Select::make('image_type')->options([
+                    'before' => 'Before treatment',
+                    'during' => 'During treatment',
+                    'after' => 'After treatment',
+                    'other' => 'Other',
+                ])->default('other')->required(),
+                RichEditor::make('caption')->label('Shared image caption')->columnSpanFull(),
+                RichEditor::make('image_description')->label('Shared image description')->columnSpanFull(),
+                Toggle::make('images_are_active')->label('Images are active')->default(true),
+                Toggle::make('images_are_public')->label('Make images eligible for public access')->default(false),
+                Toggle::make('images_are_public_approved')->label('Approve images for public display')->default(false),
             ]);
     }
 

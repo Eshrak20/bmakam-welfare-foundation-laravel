@@ -8,6 +8,7 @@ use App\Filament\Resources\TreatmentCases\TreatmentCaseResource;
 use App\Models\TreatmentCase;
 use App\Services\TreatmentCases\TreatmentCaseService;
 use App\Services\TreatmentCases\TreatmentCasePdfService;
+use App\Services\TreatmentCases\TreatmentImageService;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -23,11 +24,25 @@ class EditTreatmentCase extends ResourceEditRecord
 
     private array $doctorAssignments = [];
 
+    private array $imageFiles = [];
+
+    private array $imageMetadata = [];
+
     protected function mutateFormDataBeforeFill(array $data): array
     {
         $data['doctor_assignments'] = $this->record->doctors
             ->map(fn ($doctor) => ['doctor_id' => $doctor->id, 'role' => $doctor->pivot->role])
             ->all();
+
+        $images = $this->record->images;
+        $data['image_files'] = $images->pluck('file_path')->all();
+        $firstImage = $images->first();
+        $data['image_type'] = $firstImage?->image_type ?? 'other';
+        $data['caption'] = $firstImage?->caption;
+        $data['image_description'] = $firstImage?->description;
+        $data['images_are_active'] = $firstImage?->is_active ?? true;
+        $data['images_are_public'] = $firstImage?->is_public ?? false;
+        $data['images_are_public_approved'] = $firstImage?->public_approved ?? false;
 
         return $data;
     }
@@ -36,6 +51,7 @@ class EditTreatmentCase extends ResourceEditRecord
     {
         $this->doctorAssignments = $data['doctor_assignments'] ?? [];
         unset($data['doctor_assignments']);
+        [$this->imageFiles, $this->imageMetadata] = app(TreatmentImageService::class)->extractFormState($data);
 
         return $data;
     }
@@ -45,6 +61,7 @@ class EditTreatmentCase extends ResourceEditRecord
         return DB::transaction(function () use ($record, $data): Model {
             $record = parent::handleRecordUpdate($record, $data);
             app(TreatmentCaseService::class)->synchronizeDoctors($record, $this->doctorAssignments);
+            app(TreatmentImageService::class)->synchronize($record, $this->imageFiles, $this->imageMetadata);
 
             return $record;
         });

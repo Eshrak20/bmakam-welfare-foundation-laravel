@@ -21,7 +21,7 @@ class TreatmentCase extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'patient_id', 'title', 'slug', 'short_description', 'description',
+        'patient_id', 'refer_name_id', 'title', 'slug', 'short_description', 'description',
         'diagnosis', 'treatment_details', 'treatment_plan', 'procedures_performed',
         'treatment_outcome', 'progress_information', 'follow_up_information',
         'treatment_start_date', 'treatment_end_date', 'status', 'is_active',
@@ -66,6 +66,11 @@ class TreatmentCase extends Model
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
+    }
+
+    public function referName(): BelongsTo
+    {
+        return $this->belongsTo(ReferName::class, 'refer_name_id');
     }
 
     public function doctors(): BelongsToMany

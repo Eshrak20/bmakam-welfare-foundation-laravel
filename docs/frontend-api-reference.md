@@ -134,7 +134,7 @@ GET /api/v1/doctors?page=1&per_page=12&search=medicine&specialty=Medicine
 ```
 
 Parameters: `page` (integer >= 1), `per_page` (1-48, default `12`), `search` (max 255; matches
-name, specialty, or qualifications), and `specialty` (exact match).
+name, specialty, or qualifications), and `specialty` (substring match).
 
 Doctor fields in `data[]`:
 
@@ -143,8 +143,8 @@ Doctor fields in `data[]`:
   "doctor_id": "DOC-000001",
   "name": "Public Doctor",
   "qualifications": "MBBS",
-  "specialty": "Medicine",
-  "designation": "Consultant",
+  "specialty": "<p>Medicine</p>",
+  "designation": "<p>Consultant</p>",
   "professional_biography": "Professional biography",
   "official_phone": null,
   "official_email": null,
@@ -153,6 +153,9 @@ Doctor fields in `data[]`:
   "profile_image": "https://api.example.org/api/v1/doctors/DOC-000001/image"
 }
 ```
+
+`specialty` and `designation` are rich-text fields and may contain HTML. Sanitize HTML before
+rendering these values in the frontend.
 
 The official contact fields are `null` unless public-contact approval is also enabled. Personal
 phone/email/address, registration number, and internal notes are never part of public resources.
@@ -202,6 +205,7 @@ GET /api/v1/treatment-cases/{slug}
 ```json
 {
   "case_id": "TC-000001",
+  "refer_id": 123,
   "title": "Treatment case study",
   "slug": "treatment-case-study",
   "short_description": "Short public summary",
@@ -232,7 +236,9 @@ GET /api/v1/treatment-cases/{slug}
 
 Patient display name defaults to `Anonymous Patient`. Alias/name, age, and gender are included
 only when their respective publication approvals allow them. Do not derive or request private
-patient fields.
+patient fields. `refer_id` is the numeric ID of the human Refer Name linked to the case, or
+`null` when no human referrer is linked. This response does not include social-media referral
+data or the referrer's name or contact details.
 
 Each doctor object includes `doctor_id` (public doctor code), `name`, `qualifications`,
 `specialty`, `designation`, `professional_biography`, `official_phone`, `official_email`,
@@ -269,7 +275,7 @@ plus policy authorization:
 - `GET /api/v1/admin/patients` (`search`, `status=active|inactive`, `per_page` 1-100)
 - `GET /api/v1/admin/patients/{id}`
 - `GET /api/v1/admin/patients/{id}/treatment-cases`
-- `GET /api/v1/admin/doctors` (`search`, exact `specialty`, `status`, `per_page` 1-100)
+- `GET /api/v1/admin/doctors` (`search`, substring `specialty`, `status`, `per_page` 1-100)
 - `GET /api/v1/admin/doctors/{id}`
 - `GET /api/v1/admin/doctors/{id}/patients`
 - `GET /api/v1/admin/doctors/{id}/treatment-cases`

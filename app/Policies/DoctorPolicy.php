@@ -4,22 +4,16 @@ namespace App\Policies;
 
 use App\Models\Doctor;
 use App\Models\User;
-use Filament\Facades\Filament;
+use App\Support\Rbac\AuthorizesPermissions;
 
 class DoctorPolicy
 {
-    public function viewAny(User $user): bool { return $this->isPanelUser($user); }
-    public function view(User $user, Doctor $doctor): bool { return $this->isPanelUser($user); }
-    public function create(User $user): bool { return $this->isPanelUser($user); }
-    public function update(User $user, Doctor $doctor): bool { return $this->isPanelUser($user); }
-    public function delete(User $user, Doctor $doctor): bool { return $this->isPanelUser($user); }
-    public function restore(User $user, Doctor $doctor): bool { return $this->isPanelUser($user); }
-    public function forceDelete(User $user, Doctor $doctor): bool { return $this->isPanelUser($user); }
-
-    private function isPanelUser(User $user): bool
-    {
-        $panel = Filament::getCurrentOrDefaultPanel();
-
-        return $user->medical_records_access && $panel !== null && $user->canAccessPanel($panel);
-    }
+    public function viewAny(User $user): bool { return AuthorizesPermissions::check($user, 'doctors.view'); }
+    public function view(User $user, Doctor $doctor): bool { return AuthorizesPermissions::check($user, 'doctors.view'); }
+    public function create(User $user): bool { return AuthorizesPermissions::check($user, 'doctors.create'); }
+    public function update(User $user, Doctor $doctor): bool { return AuthorizesPermissions::check($user, 'doctors.update'); }
+    public function delete(User $user, Doctor $doctor): bool { return AuthorizesPermissions::check($user, 'doctors.delete'); }
+    public function deleteAny(User $user): bool { return AuthorizesPermissions::check($user, 'doctors.delete'); }
+    public function restore(User $user, Doctor $doctor): bool { return AuthorizesPermissions::check($user, 'doctors.delete'); }
+    public function forceDelete(User $user, Doctor $doctor): bool { return AuthorizesPermissions::check($user, 'doctors.delete'); }
 }

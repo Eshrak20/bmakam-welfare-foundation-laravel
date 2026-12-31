@@ -4,19 +4,12 @@ namespace App\Policies;
 
 use App\Models\TreatmentDocument;
 use App\Models\User;
-use Filament\Facades\Filament;
+use App\Support\Rbac\AuthorizesPermissions;
 
 class TreatmentDocumentPolicy
 {
-    public function view(User $user, TreatmentDocument $document): bool { return $this->isPanelUser($user); }
-    public function downloadPrivateDocument(User $user, TreatmentDocument $document): bool { return $this->isPanelUser($user); }
-    public function update(User $user, TreatmentDocument $document): bool { return $this->isPanelUser($user); }
-    public function delete(User $user, TreatmentDocument $document): bool { return $this->isPanelUser($user); }
-
-    private function isPanelUser(User $user): bool
-    {
-        $panel = Filament::getCurrentOrDefaultPanel();
-
-        return $user->medical_records_access && $panel !== null && $user->canAccessPanel($panel);
-    }
+    public function view(User $user, TreatmentDocument $document): bool { return AuthorizesPermissions::check($user, 'treatment_cases.view'); }
+    public function downloadPrivateDocument(User $user, TreatmentDocument $document): bool { return AuthorizesPermissions::check($user, 'treatment_cases.view'); }
+    public function update(User $user, TreatmentDocument $document): bool { return AuthorizesPermissions::check($user, 'treatment_cases.update'); }
+    public function delete(User $user, TreatmentDocument $document): bool { return AuthorizesPermissions::check($user, 'treatment_cases.delete'); }
 }

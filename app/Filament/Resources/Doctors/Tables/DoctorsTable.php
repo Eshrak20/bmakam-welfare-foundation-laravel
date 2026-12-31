@@ -24,7 +24,7 @@ class DoctorsTable
             ->columns([
                 TextColumn::make('doctor_code')->label('Doctor ID')->searchable()->copyable(),
                 TextColumn::make('full_name')->searchable()->sortable(),
-                TextColumn::make('specialty')->searchable(),
+                TextColumn::make('specialty')->html()->searchable(),
                 TextColumn::make('qualifications')->searchable()->limit(50),
                 TextColumn::make('treatment_cases_count')->counts('treatmentCases')->label('Cases')->sortable(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
@@ -33,8 +33,19 @@ class DoctorsTable
             ])
             ->filters([
                 TrashedFilter::make(),
-                SelectFilter::make('specialty')->options(fn () => Doctor::query()
-                    ->whereNotNull('specialty')->distinct()->orderBy('specialty')->pluck('specialty', 'specialty')->all()),
+                SelectFilter::make('specialty')
+                    ->options(fn () => Doctor::query()
+                        ->whereNotNull('specialty')
+                        ->pluck('specialty')
+                        ->map(fn (string $specialty): string => trim(strip_tags($specialty)))
+                        ->filter()
+                        ->unique()
+                        ->mapWithKeys(fn (string $specialty): array => [$specialty => $specialty])
+                        ->all())
+                    ->query(fn ($query, array $data) => $query->when(
+                        $data['value'] ?? null,
+                        fn ($query, string $specialty) => $query->where('specialty', 'like', "%{$specialty}%"),
+                    )),
                 TernaryFilter::make('is_active')->label('Status'),
                 TernaryFilter::make('public_profile_approved')->label('Public profile approved'),
             ])

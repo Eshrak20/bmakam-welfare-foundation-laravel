@@ -24,9 +24,12 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class AboutUsResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'sections';
     protected static ?string $model = AboutUs::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-information-circle';

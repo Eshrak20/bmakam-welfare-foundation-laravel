@@ -6,6 +6,9 @@ use App\Models\AboutUs;
 use App\Models\Speech;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Database\Seeders\RbacSeeder;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -115,7 +118,12 @@ class AboutUsAndSpeechCmsTest extends TestCase
         $this->postJson('/api/v1/admin/speeches', [])
             ->assertUnauthorized();
 
-        Sanctum::actingAs(User::factory()->create());
+        $this->seed(RbacSeeder::class);
+        $admin = User::factory()->create();
+        $role = Role::findOrCreate('Test Content Manager', config('rbac.guard'));
+        $role->syncPermissions(Permission::query()->where('guard_name', config('rbac.guard'))->get());
+        $admin->assignRole($role);
+        Sanctum::actingAs($admin);
 
         $this->postJson('/api/v1/admin/speeches', [
             'speaker_type' => 'chairman',

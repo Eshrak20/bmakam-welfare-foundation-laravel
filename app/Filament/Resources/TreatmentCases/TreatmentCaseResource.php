@@ -15,9 +15,12 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class TreatmentCaseResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'treatment_cases';
     protected static ?string $model = TreatmentCase::class;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
     protected static ?string $navigationLabel = 'Treatment Cases';

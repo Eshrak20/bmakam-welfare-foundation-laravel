@@ -20,7 +20,6 @@ Route::middleware('throttle:10,1')->group(function (): void {
     Route::post('/donations', [DonationController::class, 'store']);
     Route::post('/contact-messages', [ContactMessageController::class, 'store']);
 });
-
 Route::get('/v1/footer', [FooterController::class, 'index']);
 Route::get('/v1/about-us', [AboutUsController::class, 'index']);
 Route::get('/v1/speeches', [SpeechController::class, 'index']);

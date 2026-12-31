@@ -31,6 +31,7 @@ class TreatmentCaseResource extends JsonResource
 
         return [
             'case_id' => $case->case_code,
+            'refer_id' => $case->refer_name_id,
             'title' => $case->title,
             'slug' => $case->slug,
             'short_description' => $case->short_description,

@@ -28,7 +28,7 @@ class DoctorController extends Controller
                     ->orWhere('specialty', 'like', "%{$search}%")
                     ->orWhere('qualifications', 'like', "%{$search}%");
             }))
-            ->when($filters['specialty'] ?? null, fn ($query, $specialty) => $query->where('specialty', $specialty))
+            ->when($filters['specialty'] ?? null, fn ($query, $specialty) => $query->where('specialty', 'like', "%{$specialty}%"))
             ->orderBy('full_name')
             ->paginate((int) ($filters['per_page'] ?? 12))
             ->withQueryString();

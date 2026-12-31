@@ -26,9 +26,12 @@ use Filament\Actions\ViewAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Illuminate\Database\Eloquent\Builder;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class DonationResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'donations';
     protected static ?string $model = Donation::class;
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-heart';
     protected static ?string $navigationLabel = 'Donations';

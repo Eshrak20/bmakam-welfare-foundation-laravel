@@ -8,6 +8,8 @@ use App\Services\TreatmentCases\TreatmentFileService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +21,7 @@ class Patient extends Model
         'full_name', 'date_of_birth', 'age', 'gender', 'phone', 'email', 'address',
         'blood_group', 'emergency_contact_name', 'emergency_contact_phone',
         'medical_history', 'allergies', 'photograph_path', 'preferred_language',
-        'internal_notes', 'is_active',
+        'internal_notes', 'is_active', 'registered_refer_name_id', 'registration_status',
     ];
 
     protected $hidden = [
@@ -41,6 +43,29 @@ class Patient extends Model
     public function treatmentCases(): HasMany
     {
         return $this->hasMany(TreatmentCase::class);
+    }
+
+    public function registeredReferName(): BelongsTo
+    {
+        return $this->belongsTo(ReferName::class, 'registered_refer_name_id');
+    }
+
+    public function referNameAssignments(): HasMany
+    {
+        return $this->hasMany(PatientReferNameAssignment::class);
+    }
+
+    public function activeReferNames(): BelongsToMany
+    {
+        return $this->belongsToMany(ReferName::class, 'patient_refer_name_assignments', 'patient_id', 'refer_name_id')
+            ->withPivot(['assigned_at', 'revoked_at', 'assigned_by', 'revoked_by', 'assignment_reason', 'revocation_reason'])
+            ->withTimestamps()
+            ->wherePivotNull('revoked_at');
+    }
+
+    public function referrals(): HasMany
+    {
+        return $this->hasMany(PatientReferral::class);
     }
 
     public function scopeActive(Builder $query): Builder

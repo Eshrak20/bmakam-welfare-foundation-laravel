@@ -4,13 +4,14 @@ namespace App\Filament\Resources\TreatmentCases\Schemas;
 
 use App\Models\Doctor;
 use App\Models\Patient;
+use App\Models\ReferName;
 use App\Models\TreatmentCase;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Section;
@@ -25,7 +26,12 @@ class TreatmentCaseForm
             Section::make('Case details')->columns(2)->schema([
                 TextInput::make('case_code')->label('Case ID')->disabled()->dehydrated(false),
                 Select::make('patient_id')->relationship('patient', 'full_name', fn ($query) => $query->where('is_active', true))
-                    ->searchable()->preload()->required()->placeholder('Select the patient for this case.'),
+                    ->searchable()->preload()->required()->live()
+                    ->placeholder('Select the patient for this case.')
+                    ->afterStateUpdated(fn ($state, callable $set) => $set(
+                        'public_display_name',
+                        $state ? Patient::query()->whereKey($state)->value('full_name') : null,
+                    )),
                 TextInput::make('title')->required()->maxLength(255)->live(onBlur: true)
                     ->afterStateUpdated(fn ($state, callable $set, $get) => blank($get('slug')) ? $set('slug', Str::slug((string) $state)) : null),
                 TextInput::make('slug')->required()->alphaDash()
@@ -33,6 +39,12 @@ class TreatmentCaseForm
                 DatePicker::make('treatment_start_date')->native(false),
                 DatePicker::make('treatment_end_date')->native(false)->afterOrEqual('treatment_start_date'),
                 TextInput::make('sort_order')->numeric()->minValue(0)->default(0)->required(),
+                Select::make('refer_name_id')
+                    ->label('Referred by (Refer Name)')
+                    ->relationship('referName', 'full_name', fn ($query) => $query->where('account_status', 'active'))
+                    ->searchable()
+                    ->preload()
+                    ->placeholder('No Refer Name'),
                 ToggleButtons::make('status')->options([
                     'draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived',
                 ])->default('draft')->inline()->required(),
@@ -71,7 +83,7 @@ class TreatmentCaseForm
                     'revoked' => 'Revoked',
                 ])->default('pending')->required()->live(),
                 DatePicker::make('consent_at')->label('Consent recorded at')->native(false)->displayFormat('Y-m-d'),
-                Textarea::make('consent_notes')->rows(3)->columnSpanFull(),
+                RichEditor::make('consent_notes')->columnSpanFull(),
                 FileUpload::make('consent_document_path')->label('Consent document (private)')
                     ->disk('local')->directory('treatment-cases/consent')
                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])->maxSize(10240),
@@ -80,10 +92,11 @@ class TreatmentCaseForm
                     'alias' => 'Approved alias',
                     'approved_name' => 'Approved display name',
                 ])->default('anonymous')->required()->live(),
-                TextInput::make('public_display_name')->label('Public display name / alias')->maxLength(255),
-                Toggle::make('public_name_approved')->label('Approve this public display name')->default(false),
-                Toggle::make('publish_patient_age')->label('Approve age for public display')->default(false),
-                Toggle::make('publish_patient_gender')->label('Approve gender for public display')->default(false),
+                TextInput::make('public_display_name')->label('Public display name / alias')->maxLength(255)
+                    ->helperText('Automatically filled from the selected patient. You can edit this before publication.'),
+                Toggle::make('public_name_approved')->label('Approve this public display name')->default(true),
+                Toggle::make('publish_patient_age')->label('Approve age for public display')->default(true),
+                Toggle::make('publish_patient_gender')->label('Approve gender for public display')->default(true),
                 Toggle::make('publication_approved')->label('Publication approved')
                     ->disabled()->dehydrated(false)
                     ->helperText('Use the explicit Approve publication action after consent is recorded.'),

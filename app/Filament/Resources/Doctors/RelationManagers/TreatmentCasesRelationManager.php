@@ -11,11 +11,12 @@ use Filament\Tables\Table;
 class TreatmentCasesRelationManager extends RelationManager
 {
     protected static string $relationship = 'treatmentCases';
+
     protected static ?string $title = 'Patients and treatment history';
 
     public function table(Table $table): Table
     {
-        return $table->defaultSort('created_at', 'desc')
+        return $table->defaultSort('treatment_cases.created_at', 'desc')
             ->columns([
                 TextColumn::make('case_code')->label('Case ID')->searchable(),
                 TextColumn::make('title')->searchable()->url(fn ($record) => TreatmentCaseResource::getUrl('edit', ['record' => $record])),

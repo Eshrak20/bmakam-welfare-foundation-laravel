@@ -99,12 +99,15 @@ not enabled in this phase.
 ## Filament
 
 - Patients: confidential demographics, contact and clinical data, private photograph, and
-  treatment-history relation manager.
-- Doctors: professional and private fields, explicit public profile/contact approvals, and
+  treatment-history relation manager. Long-form patient information uses a rich-text editor.
+- Doctors: professional and private fields, rich-text editors for long-form information,
+  explicit public profile/contact approvals, and
   treatment-history records showing associated patients.
 - Treatment Cases: patient selector, repeatable searchable doctor assignments with per-doctor
-  role and ordering, case content, independent image/document approvals, consent and patient
-  identity controls, publication approval action, and PDF status/actions.
+  role and ordering, tabbed rich-text case content, multi-image upload with shared metadata and
+  public-approval settings, document approvals, consent and patient identity controls, publication
+  approval action, and PDF status/actions. Selecting a patient pre-fills the editable public
+  display name; age, gender, and display-name approvals default on and can be changed per case.
 
 ## PDF generation
 

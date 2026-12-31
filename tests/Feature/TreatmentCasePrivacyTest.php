@@ -8,9 +8,13 @@ use App\Enums\TreatmentConsentStatus;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\TreatmentCase;
+use App\Models\TreatmentImage;
 use App\Models\User;
 use App\Services\TreatmentCases\TreatmentCaseService;
+use App\Services\TreatmentCases\TreatmentImageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -146,5 +150,59 @@ class TreatmentCasePrivacyTest extends TestCase
         $this->assertCount(1, $case->fresh()->doctors);
         $this->assertSame($secondDoctor->id, $case->fresh()->doctors->first()->id);
         $this->assertSame('Lead', $case->fresh()->doctors->first()->pivot->role);
+    }
+
+    public function test_treatment_images_can_be_uploaded_as_a_batch_with_shared_metadata(): void
+    {
+        Storage::fake('local');
+
+        $patient = Patient::create(['full_name' => 'Private Patient']);
+        $case = TreatmentCase::create(['patient_id' => $patient->id, 'title' => 'Image batch case']);
+        $case->forceFill(['generated_pdf_path' => 'treatment-cases/pdfs/current.pdf'])->saveQuietly();
+
+        $firstImage = UploadedFile::fake()->image('first.jpg', 24, 24)
+            ->storeAs('treatment-cases/images', 'first.jpg', 'local');
+        $secondImage = UploadedFile::fake()->image('second.jpg', 24, 24)
+            ->storeAs('treatment-cases/images', 'second.jpg', 'local');
+        $service = app(TreatmentImageService::class);
+        $metadata = [
+            'image_type' => 'after',
+            'caption' => '<p>Shared caption</p>',
+            'description' => '<p>Shared description</p>',
+            'is_active' => true,
+            'is_public' => true,
+            'public_approved' => true,
+        ];
+
+        $service->synchronize($case, [$firstImage, $secondImage], $metadata);
+
+        $this->assertDatabaseCount('treatment_images', 2);
+        $this->assertDatabaseHas('treatment_images', [
+            'file_path' => $firstImage,
+            'caption' => '<p>Shared caption</p>',
+            'description' => '<p>Shared description</p>',
+            'sort_order' => 0,
+            'is_public' => true,
+            'public_approved' => true,
+        ]);
+        $this->assertDatabaseHas('treatment_images', [
+            'file_path' => $secondImage,
+            'caption' => '<p>Shared caption</p>',
+            'sort_order' => 1,
+        ]);
+
+        $service->synchronize($case, [$secondImage], [
+            ...$metadata,
+            'caption' => '<p>Updated shared caption</p>',
+        ]);
+
+        $this->assertSoftDeleted('treatment_images', ['file_path' => $firstImage]);
+        $this->assertDatabaseHas('treatment_images', [
+            'file_path' => $secondImage,
+            'caption' => '<p>Updated shared caption</p>',
+            'sort_order' => 0,
+        ]);
+        $this->assertNotNull($case->fresh()->pdf_outdated_at);
+        $this->assertCount(1, $case->fresh()->images);
     }
 }

@@ -29,9 +29,12 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use UnitEnum;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class SpeechResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'sections';
     protected static ?string $model = Speech::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';

@@ -12,9 +12,12 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 
 class FooterContentResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'sections';
     protected static ?string $model = FooterContent::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';

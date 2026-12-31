@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\FilamentEmailAuthentication;
+use App\Filament\Auth\ReferNameRegistration;
+use App\Notifications\AdminLoginOtpNotification;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -24,6 +27,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->registration(ReferNameRegistration::class)
+            ->passwordReset()
+            ->multiFactorAuthentication([
+                FilamentEmailAuthentication::make()
+                    ->codeNotification(AdminLoginOtpNotification::class)
+                    ->codeExpiryMinutes(4),
+            ], isRequired: true)
             ->brandName('Bmakam Welfare Foundation')
             ->colors([
                 'primary' => Color::Emerald,
@@ -37,7 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->middleware([
-            EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, AuthenticateSession::class, ShareErrorsFromSession::class, VerifyCsrfToken::class, SubstituteBindings::class, DisableBladeIconComponents::class, DispatchServingFilamentEvent::class,
-        ])->authMiddleware([Authenticate::class]);
+                EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, AuthenticateSession::class, ShareErrorsFromSession::class, VerifyCsrfToken::class, SubstituteBindings::class, DisableBladeIconComponents::class, DispatchServingFilamentEvent::class,
+            ])->authMiddleware([Authenticate::class]);
     }
 }

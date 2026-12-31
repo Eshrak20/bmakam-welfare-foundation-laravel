@@ -14,10 +14,13 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Resources\Concerns\RequiresResourcePermission;
 use UnitEnum;
 
 class PatientResource extends Resource
 {
+    use RequiresResourcePermission;
+    protected static ?string $permissionResource = 'patients';
     protected static ?string $model = Patient::class;
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-identification';
     protected static ?string $navigationLabel = 'Patients';
