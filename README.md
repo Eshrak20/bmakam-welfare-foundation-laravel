@@ -81,6 +81,12 @@ The test suite covers API success/validation, admin authentication, and model CR
 
 Use HTTPS, a strong generated `APP_KEY`, private database credentials, a dedicated least-privilege MySQL user, `APP_DEBUG=false`, restricted CORS origins, secure session/cookie settings, backups, monitoring, queue workers where needed, and a secret manager for `ADMIN_PASSWORD`. Do not log request bodies containing payment-related data.
 
+### Scheduler and queue on shared hosting
+
+There are currently no scheduled application tasks. The mail notifications in this project are sent synchronously, and `QUEUE_CONNECTION` defaults to `sync`, so no queue worker or queue-table migration is currently required. Do not switch to the database queue without adding and running Laravel's queue-table migrations and arranging a queue processor.
+
+When scheduled tasks are added, configure one StackCP cron entry to run `php artisan schedule:run` from the Laravel project root every minute (`* * * * *`). This invokes Laravel's scheduler; it does not create or activate a StackCP cron entry by itself. Use task-level overlap prevention for any future long-running scheduled event.
+
 ### Public media storage
 
 Keep `storage/app/public` on persistent production storage and ensure uploaded files are present there after deployment. Create Laravel's public symlink once on each server/release as required by the deployment layout:
