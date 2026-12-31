@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RbacSeeder::class,
             AdminUserSeeder::class,
             MediaCategorySeeder::class,
+            DiseaseTypeSeeder::class,
         ]);
     }
 }

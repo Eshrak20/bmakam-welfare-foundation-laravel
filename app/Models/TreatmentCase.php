@@ -6,8 +6,8 @@ use App\Enums\PublicPatientIdentity;
 use App\Enums\TreatmentCaseStatus;
 use App\Enums\TreatmentConsentStatus;
 use App\Services\AuditLogService;
-use App\Services\TreatmentCases\TreatmentIdentifierService;
 use App\Services\TreatmentCases\TreatmentFileService;
+use App\Services\TreatmentCases\TreatmentIdentifierService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +27,8 @@ class TreatmentCase extends Model
         'treatment_start_date', 'treatment_end_date', 'status', 'is_active',
         'is_featured', 'sort_order', 'public_identity_type', 'public_display_name',
         'public_name_approved', 'publish_patient_age', 'publish_patient_gender',
+        'public_disease_types_approved', 'public_disease_types_approved_at',
+        'public_disease_types_approved_by',
         'consent_status', 'consent_at', 'consent_notes', 'consent_document_path',
         'publication_approved', 'publication_approved_at', 'publication_approved_by',
         'published_at', 'seo_title', 'seo_description', 'created_by', 'updated_by',
@@ -37,6 +39,8 @@ class TreatmentCase extends Model
         'diagnosis', 'treatment_plan', 'progress_information', 'follow_up_information',
         'consent_status', 'consent_at', 'consent_notes', 'consent_document_path',
         'publication_approved', 'publication_approved_at', 'publication_approved_by',
+        'public_disease_types_approved', 'public_disease_types_approved_at',
+        'public_disease_types_approved_by',
         'generated_pdf_path', 'pdf_outdated_at', 'created_by', 'updated_by',
     ];
 
@@ -51,9 +55,11 @@ class TreatmentCase extends Model
             'public_name_approved' => 'boolean',
             'publish_patient_age' => 'boolean',
             'publish_patient_gender' => 'boolean',
+            'public_disease_types_approved' => 'boolean',
             'publication_approved' => 'boolean',
             'treatment_start_date' => 'date',
             'treatment_end_date' => 'date',
+            'public_disease_types_approved_at' => 'datetime',
             'consent_at' => 'datetime',
             'publication_approved_at' => 'datetime',
             'published_at' => 'datetime',
@@ -183,6 +189,11 @@ class TreatmentCase extends Model
                     $case->publication_approved_by = null;
                 }
             }
+            if ($case->isDirty('consent_status') && $case->consent_status === TreatmentConsentStatus::Revoked) {
+                $case->public_disease_types_approved = false;
+                $case->public_disease_types_approved_at = null;
+                $case->public_disease_types_approved_by = null;
+            }
         });
 
         static::created(function (TreatmentCase $case): void {
@@ -201,6 +212,9 @@ class TreatmentCase extends Model
             }
             if ($case->wasChanged(['publication_approved', 'publication_approved_at', 'status'])) {
                 app(AuditLogService::class)->record('treatment_case.publication_changed', $case);
+            }
+            if ($case->wasChanged('public_disease_types_approved')) {
+                app(AuditLogService::class)->record('treatment_case.disease_types_publication_changed', $case);
             }
         });
         static::updated(function (TreatmentCase $case): void {

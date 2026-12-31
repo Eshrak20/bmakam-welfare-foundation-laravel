@@ -35,6 +35,11 @@ return [
         'patients.delete',
         'patients.export',
 
+        'disease_types.view',
+        'disease_types.create',
+        'disease_types.update',
+        'disease_types.delete',
+
         'doctors.view',
         'doctors.create',
         'doctors.update',

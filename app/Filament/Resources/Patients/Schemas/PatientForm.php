@@ -2,6 +2,10 @@
 
 namespace App\Filament\Resources\Patients\Schemas;
 
+use App\Models\DiseaseType;
+use App\Models\Patient;
+use App\Services\PatientDiseaseTypeService;
+use Closure;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -10,8 +14,10 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PatientForm
 {
@@ -81,6 +87,43 @@ class PatientForm
                     TextInput::make('emergency_contact_name')->label('Emergency contact name'),
                     TextInput::make('emergency_contact_phone')->label('Emergency contact phone')->tel(),
                     RichEditor::make('internal_notes')->label('Internal notes')->columnSpanFull(),
+                ]),
+            Section::make('Disease types')
+                ->description('Confidential medical information. Only active types can be newly assigned.')
+                ->schema([
+                    Select::make('diseaseTypes')
+                        ->label('Disease types')
+                        ->relationship(
+                            name: 'diseaseTypes',
+                            titleAttribute: 'name_en',
+                            modifyQueryUsing: function (Builder $query, ?Patient $record): Builder {
+                                $currentIds = $record?->diseaseTypes->modelKeys() ?? [];
+
+                                return $query->where(fn (Builder $query) => $query
+                                    ->where('is_active', true)
+                                    ->when($currentIds !== [], fn (Builder $query) => $query->orWhereKey($currentIds)));
+                            },
+                        )
+                        ->getOptionLabelFromRecordUsing(fn (DiseaseType $record): string => implode(' / ', [
+                            $record->name_en,
+                            $record->name_bn,
+                            $record->name_ar,
+                        ]))
+                        ->multiple()
+                        ->searchable(['name_en', 'name_bn', 'name_ar'])
+                        ->preload()
+                        ->rule(function (Select $component): Closure {
+                            return function (string $_attribute, mixed $value, Closure $fail) use ($component): void {
+                                try {
+                                    app(PatientDiseaseTypeService::class)->validatedIds(
+                                        $component->getRecord(),
+                                        \is_array($value) ? $value : [],
+                                    );
+                                } catch (ValidationException $exception) {
+                                    $fail($exception->errors()['disease_type_ids'][0]);
+                                }
+                            };
+                        }),
                 ]),
             Section::make('Private patient photograph')->schema([
                 FileUpload::make('photograph_path')

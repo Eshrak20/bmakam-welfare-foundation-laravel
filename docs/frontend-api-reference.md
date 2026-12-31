@@ -179,12 +179,24 @@ doctor. Revoking consent or removing publication approval makes the case and its
 ### List cases
 
 ```http
-GET /api/v1/treatment-cases?page=1&per_page=12&search=outreach&featured=true&sort=latest
+GET /api/v1/treatment-cases?page=1&per_page=12&search=outreach&featured=true&sort=latest&disease_type_id=4
 ```
 
 Parameters: `page` (integer >= 1), `per_page` (1-48, default `12`), `search` (max 255; matches
 title, short description, or case code), `featured` (boolean), `sort` (`sort_order`, `latest`,
 `oldest`), `direction` (`asc`, `desc`; affects `sort_order`), and `doctor_id` (integer).
+`disease_type_id` (active disease type ID) filters to cases whose patient has that type and
+whose disease disclosure was explicitly approved for that case.
+
+Use `GET /api/v1/disease-types` to populate a public disease filter. It returns only active types
+currently disclosed by at least one publicly visible, explicitly approved case. The case response
+includes `patient.disease_types` as an array; it is empty unless disclosure approval is enabled
+for that case. The filter response uses `{id, slug, name, name_bn, name_ar, is_active}`. Consent
+revocation automatically removes that approval.
+
+```http
+GET /api/v1/disease-types
+```
 
 **Doctor-filter caveat:** `doctor_id` currently expects the internal numeric database ID, while
 the public Doctors API exposes a doctor code string. The public API currently provides no way
@@ -219,7 +231,8 @@ GET /api/v1/treatment-cases/{slug}
   "patient": {
     "display_name": "Anonymous Patient",
     "age": null,
-    "gender": null
+    "gender": null,
+    "disease_types": []
   },
   "doctors": [],
   "images": [],
@@ -236,7 +249,8 @@ GET /api/v1/treatment-cases/{slug}
 
 Patient display name defaults to `Anonymous Patient`. Alias/name, age, and gender are included
 only when their respective publication approvals allow them. Do not derive or request private
-patient fields. `refer_id` is the numeric ID of the human Refer Name linked to the case, or
+patient fields. Disease types are returned only after the separate case-level public disease
+disclosure approval. `refer_id` is the numeric ID of the human Refer Name linked to the case, or
 `null` when no human referrer is linked. This response does not include social-media referral
 data or the referrer's name or contact details.
 
@@ -269,24 +283,34 @@ user opened a page and consent/publication was later revoked).
 ## Protected administrative read APIs
 
 These endpoints contain confidential patient/medical information and are **not for the public
-website**. They require Sanctum authentication and the user's `medical_records_access` capability,
-plus policy authorization:
+website**. They require Sanctum authentication and endpoint-specific permission/policy
+authorization:
 
 - `GET /api/v1/admin/patients` (`search`, `status=active|inactive`, `per_page` 1-100)
 - `GET /api/v1/admin/patients/{id}`
 - `GET /api/v1/admin/patients/{id}/treatment-cases`
+- `POST /api/v1/admin/patients`
+- `PUT|PATCH /api/v1/admin/patients/{id}`
 - `GET /api/v1/admin/doctors` (`search`, substring `specialty`, `status`, `per_page` 1-100)
 - `GET /api/v1/admin/doctors/{id}`
 - `GET /api/v1/admin/doctors/{id}/patients`
 - `GET /api/v1/admin/doctors/{id}/treatment-cases`
-- `GET /api/v1/admin/treatment-cases` (`search`, `status`, `patient_id`, `doctor_id`, `per_page` 1-100)
+- `GET /api/v1/admin/disease-types` (`status=active|inactive`)
+- `GET /api/v1/admin/treatment-cases` (`search`, `status`, `patient_id`, `doctor_id`, `disease_type_id`, `per_page` 1-100)
 - `GET /api/v1/admin/treatment-cases/{id}`
 - `GET /api/v1/admin/treatment-cases/{id}/pdf`
 - `GET /api/v1/admin/treatment-documents/{id}` (authorized private download)
 
-The API currently has no admin create/update routes for these records; management is through
-Filament. Do not put Sanctum tokens or private medical responses in public Redux state, browser
-storage, analytics, or logs.
+Patient list and detail responses include a private `disease_types` array. Patient create/update
+requests may include `disease_type_ids: [1, 2]`; IDs must exist and be active unless the disease
+type is already assigned to that patient. The patient list is scoped to the authenticated user's
+authorized patients. Admin treatment-case responses include the patient's disease types, and
+their list accepts `disease_type_id` to filter assigned cases. Disease type names in public
+case responses remain approval-gated.
+
+Doctor and treatment-case records remain read-only through the API; their creation and editing
+are through Filament. Do not put Sanctum tokens or private medical responses in public Redux state,
+browser storage, analytics, or logs.
 
 ## Frontend integration checklist
 

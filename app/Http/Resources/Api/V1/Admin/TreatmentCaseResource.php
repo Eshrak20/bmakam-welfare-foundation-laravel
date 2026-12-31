@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1\Admin;
 
+use App\Http\Resources\Api\V1\DiseaseTypeResource;
 use App\Models\TreatmentCase;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,6 +23,7 @@ class TreatmentCaseResource extends JsonResource
                 'patient_id' => $case->patient->patient_code,
                 'full_name' => $case->patient->full_name,
                 'phone' => $case->patient->phone,
+                'disease_types' => DiseaseTypeResource::collection($case->patient->diseaseTypes)->resolve($request),
             ]),
             'title' => $case->title,
             'slug' => $case->slug,
@@ -49,6 +51,8 @@ class TreatmentCaseResource extends JsonResource
             'consent_notes' => $case->consent_notes,
             'publication_approved' => $case->publication_approved,
             'publication_approved_at' => $case->publication_approved_at?->toIso8601String(),
+            'public_disease_types_approved' => $case->public_disease_types_approved,
+            'public_disease_types_approved_at' => $case->public_disease_types_approved_at?->toIso8601String(),
             'doctors' => $this->whenLoaded('doctors', fn () => $case->doctors->map(fn ($doctor) => [
                 'id' => $doctor->id,
                 'doctor_id' => $doctor->doctor_code,

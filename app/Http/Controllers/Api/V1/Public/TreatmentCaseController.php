@@ -7,8 +7,8 @@ use App\Http\Resources\Api\V1\Public\TreatmentCaseResource;
 use App\Models\TreatmentCase;
 use App\Models\TreatmentDocument;
 use App\Models\TreatmentImage;
-use App\Services\TreatmentCases\TreatmentCaseService;
 use App\Services\AuditLogService;
+use App\Services\TreatmentCases\TreatmentCaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +27,7 @@ class TreatmentCaseController extends Controller
             'sort' => ['nullable', 'in:sort_order,latest,oldest'],
             'direction' => ['nullable', 'in:asc,desc'],
             'doctor_id' => ['nullable', 'integer', 'min:1'],
+            'disease_type_id' => ['nullable', 'integer', 'min:1', 'exists:disease_types,id,is_active,1'],
         ]);
         $paginator = $this->cases->publicCases($filters);
         $data = collect($paginator->items())

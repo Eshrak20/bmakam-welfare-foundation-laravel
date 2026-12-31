@@ -4,16 +4,18 @@ use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\DonationController;
 use App\Http\Controllers\Api\V1\AboutUsController;
 use App\Http\Controllers\Api\V1\Admin\AboutUsAdminController;
+use App\Http\Controllers\Api\V1\Admin\DiseaseTypeController as AdminDiseaseTypeController;
+use App\Http\Controllers\Api\V1\Admin\DoctorController as AdminDoctorController;
+use App\Http\Controllers\Api\V1\Admin\PatientController as AdminPatientController;
 use App\Http\Controllers\Api\V1\Admin\SpeechAdminController;
+use App\Http\Controllers\Api\V1\Admin\TreatmentCaseController as AdminTreatmentCaseController;
 use App\Http\Controllers\Api\V1\FooterController;
 use App\Http\Controllers\Api\V1\MediaController;
-use App\Http\Controllers\Api\V1\SpeechController;
-use App\Http\Controllers\Api\V1\SectionController;
-use App\Http\Controllers\Api\V1\Public\TreatmentCaseController as PublicTreatmentCaseController;
+use App\Http\Controllers\Api\V1\Public\DiseaseTypeController as PublicDiseaseTypeController;
 use App\Http\Controllers\Api\V1\Public\DoctorController as PublicDoctorController;
-use App\Http\Controllers\Api\V1\Admin\PatientController as AdminPatientController;
-use App\Http\Controllers\Api\V1\Admin\DoctorController as AdminDoctorController;
-use App\Http\Controllers\Api\V1\Admin\TreatmentCaseController as AdminTreatmentCaseController;
+use App\Http\Controllers\Api\V1\Public\TreatmentCaseController as PublicTreatmentCaseController;
+use App\Http\Controllers\Api\V1\SectionController;
+use App\Http\Controllers\Api\V1\SpeechController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:10,1')->group(function (): void {
@@ -36,6 +38,7 @@ Route::get('/v1/treatment-documents/{document}', [PublicTreatmentCaseController:
 Route::get('/v1/doctors', [PublicDoctorController::class, 'index']);
 Route::get('/v1/doctors/{doctor}/image', [PublicDoctorController::class, 'image'])->name('public-doctors.image');
 Route::get('/v1/doctors/{doctorCode}', [PublicDoctorController::class, 'show']);
+Route::get('/v1/disease-types', [PublicDiseaseTypeController::class, 'index']);
 Route::prefix('v1/media')->controller(MediaController::class)->group(function () {
     Route::get('/categories', 'categories');
     Route::get('/categories/{category:slug}', 'category');
@@ -49,10 +52,14 @@ Route::prefix('v1/media')->controller(MediaController::class)->group(function ()
 });
 
 Route::middleware('auth:sanctum')->prefix('v1/admin')->group(function (): void {
+    Route::get('/disease-types', [AdminDiseaseTypeController::class, 'index']);
     Route::prefix('patients')->controller(AdminPatientController::class)->group(function (): void {
         Route::get('/', 'index');
+        Route::post('/', 'store');
         Route::get('/{patient}/treatment-cases', 'treatmentCases');
         Route::get('/{patient}', 'show');
+        Route::put('/{patient}', 'update');
+        Route::patch('/{patient}', 'update');
     });
 
     Route::prefix('doctors')->controller(AdminDoctorController::class)->group(function (): void {

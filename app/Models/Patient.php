@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Services\AuditLogService;
-use App\Services\TreatmentCases\TreatmentIdentifierService;
 use App\Services\TreatmentCases\TreatmentFileService;
+use App\Services\TreatmentCases\TreatmentIdentifierService;
+use App\Support\Rbac\AuthorizesPermissions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -66,6 +67,42 @@ class Patient extends Model
     public function referrals(): HasMany
     {
         return $this->hasMany(PatientReferral::class);
+    }
+
+    public function diseaseTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(DiseaseType::class, 'disease_type_patient')
+            ->using(DiseaseTypePatient::class)
+            ->withTimestamps()
+            ->orderBy('disease_types.sort_order')
+            ->orderBy('disease_types.name_en');
+    }
+
+    public function scopeAccessibleBy(Builder $query, User $user): Builder
+    {
+        if (AuthorizesPermissions::check($user, 'patients.view_all')) {
+            return $query;
+        }
+
+        if (! AuthorizesPermissions::any($user, ['patients.view', 'patients.view_assigned'])) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $referName = $user->referName;
+        if (! $referName) {
+            return AuthorizesPermissions::check($user, 'patients.view')
+                ? $query
+                : $query->whereRaw('1 = 0');
+        }
+
+        if (! $referName->canAuthenticate()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $query) use ($referName): void {
+            $query->where('registered_refer_name_id', $referName->id)
+                ->orWhereHas('activeReferNames', fn (Builder $referNames) => $referNames->whereKey($referName->id));
+        });
     }
 
     public function scopeActive(Builder $query): Builder

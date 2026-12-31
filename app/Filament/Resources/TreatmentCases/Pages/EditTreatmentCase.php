@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\TreatmentCases\Pages;
 
-use App\Enums\TreatmentConsentStatus;
 use App\Filament\Resources\Pages\ResourceEditRecord;
 use App\Filament\Resources\TreatmentCases\TreatmentCaseResource;
 use App\Models\TreatmentCase;
-use App\Services\TreatmentCases\TreatmentCaseService;
 use App\Services\TreatmentCases\TreatmentCasePdfService;
+use App\Services\TreatmentCases\TreatmentCaseService;
 use App\Services\TreatmentCases\TreatmentImageService;
+use Dompdf\Dompdf;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -16,6 +16,7 @@ use Filament\Actions\RestoreAction;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class EditTreatmentCase extends ResourceEditRecord
@@ -70,6 +71,42 @@ class EditTreatmentCase extends ResourceEditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('approvePublicDiseaseTypes')
+                ->label('Approve public disease disclosure')
+                ->icon('heroicon-o-eye')
+                ->color('warning')
+                ->visible(fn (TreatmentCase $record): bool => ! $record->public_disease_types_approved
+                    && auth()->user()?->can('approvePublication', $record)
+                    && $record->patient?->diseaseTypes()->where('is_active', true)->exists())
+                ->requiresConfirmation()
+                ->modalDescription('This allows the patient disease types to appear in public treatment-case responses and disease filters.')
+                ->action(function (TreatmentCase $record): void {
+                    Gate::authorize('approvePublication', $record);
+                    $userId = auth()->id();
+                    abort_unless($userId !== null, 403);
+                    app(TreatmentCaseService::class)->approvePublicDiseaseTypes($record, $userId);
+                    Notification::make()->title('Public disease disclosure approved')->success()->send();
+                    $this->refreshFormData([
+                        'public_disease_types_approved',
+                        'public_disease_types_approved_at',
+                    ]);
+                }),
+            Action::make('revokePublicDiseaseTypes')
+                ->label('Revoke public disease disclosure')
+                ->icon('heroicon-o-eye-slash')
+                ->color('danger')
+                ->visible(fn (TreatmentCase $record): bool => $record->public_disease_types_approved
+                    && auth()->user()?->can('approvePublication', $record))
+                ->requiresConfirmation()
+                ->action(function (TreatmentCase $record): void {
+                    Gate::authorize('approvePublication', $record);
+                    app(TreatmentCaseService::class)->revokePublicDiseaseTypesApproval($record);
+                    Notification::make()->title('Public disease disclosure revoked')->success()->send();
+                    $this->refreshFormData([
+                        'public_disease_types_approved',
+                        'public_disease_types_approved_at',
+                    ]);
+                }),
             Action::make('approvePublication')
                 ->label('Approve publication')
                 ->icon('heroicon-o-check-badge')
@@ -85,7 +122,7 @@ class EditTreatmentCase extends ResourceEditRecord
                 ->label('Generate / regenerate public PDF')
                 ->icon('heroicon-o-document-arrow-down')
                 ->requiresConfirmation()
-                ->visible(fn (TreatmentCase $record): bool => class_exists(\Dompdf\Dompdf::class)
+                ->visible(fn (TreatmentCase $record): bool => class_exists(Dompdf::class)
                     && $record->isPubliclyVisible())
                 ->action(function (TreatmentCase $record): void {
                     app(TreatmentCasePdfService::class)->generate($record);
@@ -95,7 +132,7 @@ class EditTreatmentCase extends ResourceEditRecord
                 ->label('PDF generation requires server verification')
                 ->icon('heroicon-o-exclamation-triangle')
                 ->disabled()
-                ->visible(fn (TreatmentCase $record): bool => ! class_exists(\Dompdf\Dompdf::class)
+                ->visible(fn (TreatmentCase $record): bool => ! class_exists(Dompdf::class)
                     && $record->isPubliclyVisible()),
             Action::make('downloadPdf')
                 ->label('Download generated PDF')

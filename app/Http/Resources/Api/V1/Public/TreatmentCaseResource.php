@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1\Public;
 
 use App\Enums\PublicPatientIdentity;
+use App\Http\Resources\Api\V1\DiseaseTypeResource;
 use App\Models\TreatmentCase;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -46,6 +47,9 @@ class TreatmentCaseResource extends JsonResource
                 'display_name' => $displayName,
                 'age' => $case->publish_patient_age ? ($patient?->age ?? $patient?->date_of_birth?->age) : null,
                 'gender' => $case->publish_patient_gender ? $patient?->gender : null,
+                'disease_types' => $case->public_disease_types_approved
+                    ? DiseaseTypeResource::collection($patient?->diseaseTypes ?? collect())->resolve($request)
+                    : [],
             ],
             'doctors' => TreatmentDoctorResource::collection($case->doctors),
             'images' => $case->relationLoaded('images')

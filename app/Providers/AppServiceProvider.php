@@ -2,41 +2,44 @@
 
 namespace App\Providers;
 
+use App\Models\AboutUs;
 use App\Models\Address;
 use App\Models\ContactMessage;
+use App\Models\DiseaseType;
+use App\Models\Doctor;
 use App\Models\Donation;
 use App\Models\FooterContent;
-use App\Models\SocialMedia;
-use App\Models\AboutUs;
-use App\Models\Speech;
+use App\Models\Patient;
+use App\Models\PatientReferral;
+use App\Models\ReferName;
 use App\Models\Section;
 use App\Models\SectionEntry;
-use App\Models\Patient;
-use App\Models\Doctor;
+use App\Models\SocialMedia;
+use App\Models\Speech;
 use App\Models\TreatmentCase;
 use App\Models\TreatmentDocument;
+use App\Models\User;
+use App\Policies\AboutUsPolicy;
 use App\Policies\AddressPolicy;
 use App\Policies\ContactMessagePolicy;
+use App\Policies\DiseaseTypePolicy;
+use App\Policies\DoctorPolicy;
 use App\Policies\DonationPolicy;
 use App\Policies\FooterContentPolicy;
-use App\Policies\SocialMediaPolicy;
-use App\Policies\AboutUsPolicy;
-use App\Policies\SpeechPolicy;
-use App\Policies\SectionPolicy;
-use App\Policies\SectionEntryPolicy;
 use App\Policies\PatientPolicy;
-use App\Policies\DoctorPolicy;
+use App\Policies\PatientReferralPolicy;
+use App\Policies\ReferNamePolicy;
+use App\Policies\RolePolicy;
+use App\Policies\SectionEntryPolicy;
+use App\Policies\SectionPolicy;
+use App\Policies\SocialMediaPolicy;
+use App\Policies\SpeechPolicy;
 use App\Policies\TreatmentCasePolicy;
 use App\Policies\TreatmentDocumentPolicy;
 use App\Policies\UserPolicy;
-use App\Models\ReferName;
-use App\Models\PatientReferral;
-use App\Policies\ReferNamePolicy;
-use App\Policies\PatientReferralPolicy;
-use App\Policies\RolePolicy;
-use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -55,9 +58,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Doctor::class, DoctorPolicy::class);
         Gate::policy(TreatmentCase::class, TreatmentCasePolicy::class);
         Gate::policy(TreatmentDocument::class, TreatmentDocumentPolicy::class);
-        Gate::policy(\App\Models\User::class, UserPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(ReferName::class, ReferNamePolicy::class);
         Gate::policy(PatientReferral::class, PatientReferralPolicy::class);
+        Gate::policy(DiseaseType::class, DiseaseTypePolicy::class);
     }
 }

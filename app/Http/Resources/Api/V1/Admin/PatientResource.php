@@ -33,6 +33,13 @@ class PatientResource extends JsonResource
             'internal_notes' => $patient->internal_notes,
             'preferred_language' => $patient->preferred_language,
             'is_active' => $patient->is_active,
+            'disease_types' => $this->whenLoaded('diseaseTypes', fn () => $patient->diseaseTypes->map(fn ($diseaseType) => [
+                'id' => $diseaseType->id,
+                'name' => $diseaseType->name_en,
+                'name_bn' => $diseaseType->name_bn,
+                'name_ar' => $diseaseType->name_ar,
+                'slug' => $diseaseType->slug,
+            ])->values()),
             'treatment_cases' => $this->whenLoaded('treatmentCases', fn () => $patient->treatmentCases->map(fn ($case) => [
                 'case_id' => $case->case_code,
                 'title' => $case->title,

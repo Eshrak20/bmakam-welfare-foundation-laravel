@@ -8,6 +8,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
@@ -23,6 +24,13 @@ class PatientsTable
                 TextColumn::make('patient_code')->label('Patient ID')->searchable()->copyable(),
                 TextColumn::make('full_name')->label('Name (private)')->searchable()->sortable(),
                 TextColumn::make('phone')->label('Phone (private)')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('diseaseTypes.name_en')
+                    ->label('Disease types (private)')
+                    ->badge()
+                    ->listWithLineBreaks()
+                    ->limitList(2)
+                    ->expandableLimitedList()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('treatment_cases_count')->counts('treatmentCases')->label('Cases')->sortable(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
                 TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
@@ -31,7 +39,7 @@ class PatientsTable
                 TrashedFilter::make(),
                 TernaryFilter::make('is_active')->label('Status'),
             ])
-            ->recordActions([CloneRecordAction::make(), EditAction::make()])
+            ->recordActions([ViewAction::make(), CloneRecordAction::make(), EditAction::make()])
             ->toolbarActions([BulkActionGroup::make([
                 DeleteBulkAction::make(),
                 ForceDeleteBulkAction::make(),

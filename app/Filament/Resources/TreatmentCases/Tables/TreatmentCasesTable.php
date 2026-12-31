@@ -30,6 +30,7 @@ class TreatmentCasesTable
                 TextColumn::make('status')->badge(),
                 IconColumn::make('is_active')->boolean(),
                 IconColumn::make('publication_approved')->label('Approved')->boolean(),
+                IconColumn::make('public_disease_types_approved')->label('Diseases public')->boolean(),
                 IconColumn::make('is_featured')->label('Featured')->boolean(),
                 TextColumn::make('sort_order')->numeric()->sortable(),
             ])
@@ -40,6 +41,7 @@ class TreatmentCasesTable
                 SelectFilter::make('doctors')->relationship('doctors', 'full_name')->searchable(),
                 TernaryFilter::make('is_active')->label('Active'),
                 TernaryFilter::make('publication_approved')->label('Publication approved'),
+                TernaryFilter::make('public_disease_types_approved')->label('Disease disclosure approved'),
                 TernaryFilter::make('is_featured')->label('Featured'),
             ])
             ->recordActions([CloneRecordAction::make(), EditAction::make()])

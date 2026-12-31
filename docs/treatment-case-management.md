@@ -28,6 +28,10 @@ Consent revocation removes the case and generated PDF from public access immedia
 Patient identity defaults to anonymous. A public name/alias, age, or gender is returned only
 when its corresponding case-level approval is set. Public responses never include patient
 contact, address, email, emergency contact, medical history, allergies, or internal notes.
+Patient disease types are also confidential. They are omitted by default and appear in public
+treatment-case API responses only after a separate case-level disease-disclosure approval. That
+approval is reset when patient consent is revoked or the patient's assigned diseases change.
+Public PDFs continue to omit disease types.
 
 Doctor professional profiles require profile approval. Official contact details additionally
 require contact approval. Personal contact, address, registration number, and internal notes
@@ -64,7 +68,7 @@ consent files, and generated PDFs are kept on Laravel's private `local` disk und
 
 - `GET /api/v1/treatment-cases`
   - `page`, `per_page` (1-48), `search`, `featured`, `sort` (`sort_order|latest|oldest`),
-    `direction` (`asc|desc`), `doctor_id`
+    `direction` (`asc|desc`), `doctor_id`, `disease_type_id`
 - `GET /api/v1/treatment-cases/{slug}`
 - `GET /api/v1/treatment-cases/{slug}/pdf`
 - `GET /api/v1/treatment-images/{imageId}`
@@ -76,6 +80,8 @@ consent files, and generated PDFs are kept on Laravel's private `local` disk und
 
 Public case and doctor responses use separate resources from private admin resources.
 Patient information is represented by an anonymous or explicitly approved display identity.
+Patient disease types are returned only for cases with explicit disease-disclosure approval;
+filter options come from `GET /api/v1/disease-types`.
 The `pdf.available` and `pdf.download_url` response values indicate whether a fresh generated
 PDF is available.
 
@@ -84,6 +90,9 @@ PDF is available.
 - `GET /api/v1/admin/patients`
 - `GET /api/v1/admin/patients/{id}`
 - `GET /api/v1/admin/patients/{id}/treatment-cases`
+- `GET /api/v1/admin/disease-types`
+- `POST /api/v1/admin/patients`
+- `PUT|PATCH /api/v1/admin/patients/{id}`
 - `GET /api/v1/admin/doctors`
 - `GET /api/v1/admin/doctors/{id}`
 - `GET /api/v1/admin/doctors/{id}/patients`
@@ -93,8 +102,14 @@ PDF is available.
 - `GET /api/v1/admin/treatment-documents/{id}` (authorized private download)
 - `GET /api/v1/admin/treatment-cases/{id}/pdf`
 
-Record creation and editing are available in the Filament resources; API write endpoints are
-not enabled in this phase.
+Patient creation and updates are available through these protected API endpoints and Filament.
+Disease type IDs are accepted through `disease_type_ids` and returned in private patient and
+treatment-case responses. Admin treatment-case lists accept `disease_type_id`. The public
+`GET /api/v1/disease-types` returns active filter options used by at least one approved public
+case; public case lists also accept `disease_type_id` and return disease types only when disclosure
+was separately approved for that case. Doctor and treatment-case write endpoints remain disabled.
+Public disease disclosure is approved per case in Filament and is not part of the treatment-case
+write API.
 
 ## Filament
 
@@ -108,6 +123,8 @@ not enabled in this phase.
   public-approval settings, document approvals, consent and patient identity controls, publication
   approval action, and PDF status/actions. Selecting a patient pre-fills the editable public
   display name; age, gender, and display-name approvals default on and can be changed per case.
+  Disease types require a separate approval action (the `treatment_cases.approve_publication`
+  permission) before appearing publicly.
 
 ## PDF generation
 

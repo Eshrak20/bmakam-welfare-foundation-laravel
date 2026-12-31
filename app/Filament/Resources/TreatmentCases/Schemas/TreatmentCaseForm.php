@@ -4,7 +4,6 @@ namespace App\Filament\Resources\TreatmentCases\Schemas;
 
 use App\Models\Doctor;
 use App\Models\Patient;
-use App\Models\ReferName;
 use App\Models\TreatmentCase;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -101,6 +100,15 @@ class TreatmentCaseForm
                     ->disabled()->dehydrated(false)
                     ->helperText('Use the explicit Approve publication action after consent is recorded.'),
                 TextInput::make('publication_approved_at')->label('Publication approved at')->disabled()->dehydrated(false),
+                Toggle::make('public_disease_types_approved')
+                    ->label('Public patient disease types approved')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->helperText('Disease details remain private until explicitly approved by an authorized reviewer.'),
+                TextInput::make('public_disease_types_approved_at')
+                    ->label('Disease disclosure approved at')
+                    ->disabled()
+                    ->dehydrated(false),
                 DatePicker::make('published_at')->native(false),
             ]),
             Section::make('Private PDF and audit status')->columns(2)->schema([

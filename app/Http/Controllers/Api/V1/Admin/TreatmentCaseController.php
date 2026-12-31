@@ -9,8 +9,8 @@ use App\Models\TreatmentDocument;
 use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class TreatmentCaseController extends Controller
 {
@@ -22,13 +22,18 @@ class TreatmentCaseController extends Controller
             'status' => ['nullable', 'in:draft,published,archived'],
             'patient_id' => ['nullable', 'integer', 'min:1'],
             'doctor_id' => ['nullable', 'integer', 'min:1'],
+            'disease_type_id' => ['nullable', 'integer', 'min:1', 'exists:disease_types,id'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
         $paginator = TreatmentCase::query()
-            ->with(['patient:id,patient_code,full_name,phone', 'doctors:id,doctor_code,full_name'])
+            ->with(['patient:id,patient_code,full_name,phone', 'patient.diseaseTypes', 'doctors:id,doctor_code,full_name'])
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['patient_id'] ?? null, fn ($query, $patient) => $query->where('patient_id', $patient))
             ->when($filters['doctor_id'] ?? null, fn ($query, $doctor) => $query->whereHas('doctors', fn ($q) => $q->whereKey($doctor)))
+            ->when($filters['disease_type_id'] ?? null, fn ($query, $diseaseType) => $query->whereHas(
+                'patient.diseaseTypes',
+                fn ($diseaseTypes) => $diseaseTypes->whereKey($diseaseType),
+            ))
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($q) => $q
                 ->where('case_code', 'like', "%{$search}%")
                 ->orWhere('title', 'like', "%{$search}%")
@@ -52,7 +57,9 @@ class TreatmentCaseController extends Controller
 
     public function show(int $treatmentCase): JsonResponse
     {
-        $record = TreatmentCase::query()->with(['patient', 'doctors', 'images', 'documents'])->findOrFail($treatmentCase);
+        $record = TreatmentCase::query()->with([
+            'patient.diseaseTypes', 'doctors', 'images', 'documents',
+        ])->findOrFail($treatmentCase);
         Gate::authorize('view', $record);
 
         return response()->json([

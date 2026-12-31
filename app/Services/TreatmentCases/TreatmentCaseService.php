@@ -2,10 +2,10 @@
 
 namespace App\Services\TreatmentCases;
 
-use App\Models\TreatmentCase;
-use App\Models\Doctor;
-use App\Services\AuditLogService;
 use App\Enums\TreatmentConsentStatus;
+use App\Models\Doctor;
+use App\Models\TreatmentCase;
+use App\Services\AuditLogService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +53,7 @@ class TreatmentCaseService
     {
         $query = TreatmentCase::query()->publiclyVisible()->with([
             'patient:id,age,date_of_birth,gender',
+            'patient.diseaseTypes' => fn ($diseaseTypes) => $diseaseTypes->active(),
             'doctors' => fn ($doctors) => $doctors->active()
                 ->where('public_profile_approved', true)
                 ->select([
@@ -81,6 +82,12 @@ class TreatmentCaseService
                 ->where('doctors.is_active', true)
                 ->where('doctors.public_profile_approved', true));
         }
+        if (! empty($filters['disease_type_id'])) {
+            $query->where('public_disease_types_approved', true)
+                ->whereHas('patient.diseaseTypes', fn (Builder $diseaseTypes) => $diseaseTypes
+                    ->whereKey((int) $filters['disease_type_id'])
+                    ->active());
+        }
 
         $sort = $filters['sort'] ?? 'sort_order';
         $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
@@ -101,6 +108,7 @@ class TreatmentCaseService
             ->where('slug', $slug)
             ->with([
                 'patient:id,age,date_of_birth,gender',
+                'patient.diseaseTypes' => fn ($diseaseTypes) => $diseaseTypes->active(),
                 'doctors' => fn ($doctors) => $doctors->active()->where('public_profile_approved', true),
                 'images' => fn ($images) => $images->where('is_active', true)
                     ->where('is_public', true)->where('public_approved', true),
@@ -130,6 +138,36 @@ class TreatmentCaseService
             'status' => 'published',
             'published_at' => $case->published_at ?? now(),
             'pdf_outdated_at' => filled($case->generated_pdf_path) ? now() : null,
+        ])->save();
+    }
+
+    public function approvePublicDiseaseTypes(TreatmentCase $case, int $userId): void
+    {
+        if ($case->consent_status !== TreatmentConsentStatus::Consented || $case->consent_at === null) {
+            throw ValidationException::withMessages([
+                'consent_status' => 'Recorded patient consent is required before disease types can be approved for public display.',
+            ]);
+        }
+
+        if (! $case->patient()->whereHas('diseaseTypes', fn (Builder $diseaseTypes) => $diseaseTypes->active())->exists()) {
+            throw ValidationException::withMessages([
+                'disease_types' => 'Assign at least one active disease type before approving public disease disclosure.',
+            ]);
+        }
+
+        $case->forceFill([
+            'public_disease_types_approved' => true,
+            'public_disease_types_approved_at' => now(),
+            'public_disease_types_approved_by' => $userId,
+        ])->save();
+    }
+
+    public function revokePublicDiseaseTypesApproval(TreatmentCase $case): void
+    {
+        $case->forceFill([
+            'public_disease_types_approved' => false,
+            'public_disease_types_approved_at' => null,
+            'public_disease_types_approved_by' => null,
         ])->save();
     }
 }
