@@ -7,3 +7,7 @@
 /bootstrap/cache/*
 /public/build
 /node_modules
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
